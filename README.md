@@ -40,6 +40,3 @@ metadados; feedbacks anônimos continuam anônimos.
 
 ## Autoria
 **Alexandre Marques Almeida Junior** — https://github.com/alxmqsjr
-
-## Licença
-GNU GPL v3 ou posterior.
