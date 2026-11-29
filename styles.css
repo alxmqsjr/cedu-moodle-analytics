@@ -2570,12 +2570,22 @@ body.local-ceduanalytics-body .embedded-blocks {
 }
 
 .local-ceduanalytics .cea-bulletin-cta {
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
-    justify-content: space-between;
     gap: 16px;
     border-left: 4px solid var(--cea-navy);
+}
+
+/* Phones: text above, buttons below. */
+@media (max-width: 575.98px) {
+    .local-ceduanalytics .cea-bulletin-cta {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .local-ceduanalytics .cea-bulletin-cta > .btn {
+        justify-self: start;
+    }
 }
 
 .local-ceduanalytics .cea-bulletin-cta h2 {
@@ -3524,7 +3534,7 @@ body.local-ceduanalytics-body .embedded-blocks {
 }
 
 .local-ceduanalytics .cea-bars-blue .cea-bar-fill {
-    background: linear-gradient(90deg, #0077cc, var(--cea-blue));
+    background: linear-gradient(90deg, #07c, var(--cea-blue));
 }
 
 /* Fase 12: grupos de filtros em botões (Inatividade, Feedback): nome numa linha, botões na linha seguinte. */
@@ -3954,4 +3964,141 @@ body.local-ceduanalytics-body .embedded-blocks {
 
 .local-ceduanalytics .cea-caution > .fa-solid {
     color: var(--cea-green-700);
+}
+
+/* F16.1-2, F16.10-12 Home: two titled blocks side by side (students, courses), divided by a dashed line, three tiles per
+   row, each tile with an icon (orange for students, light blue for courses). */
+.local-ceduanalytics .cea-kpigroups {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    margin-bottom: 22px;
+}
+
+.local-ceduanalytics .cea-kpiblock {
+    min-width: 0;
+}
+
+.local-ceduanalytics .cea-kpiblock-students {
+    padding-right: 18px;
+}
+
+.local-ceduanalytics .cea-kpiblock-courses {
+    padding-left: 18px;
+    border-left: 1px dashed #c9d3e2;
+}
+
+.local-ceduanalytics .cea-kpiblock-title {
+    margin: 0 0 12px;
+    color: var(--cea-navy);
+    font-size: 1rem;
+    font-weight: 700;
+}
+
+.local-ceduanalytics .cea-kpis-lg {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 0;
+}
+
+.local-ceduanalytics .cea-kpis-lg > .cea-kpi {
+    flex: 1 1 calc(33.333% - 8px);
+    min-width: 0;
+    min-height: 132px;
+    gap: 6px;
+    padding: 14px 14px 12px;
+}
+
+.local-ceduanalytics .cea-kpis-lg .cea-kpi-head {
+    align-items: center;
+    justify-content: flex-start;
+    gap: 8px;
+}
+
+.local-ceduanalytics .cea-kpis-lg .cea-kpi-label {
+    flex: 1;
+    font-size: .82rem;
+}
+
+.local-ceduanalytics .cea-kpis-lg .cea-kpi-value {
+    font-size: 1.75rem;
+}
+
+.local-ceduanalytics .cea-kpis-lg .cea-kpi-h_location .cea-kpi-value {
+    font-size: 1.1rem;
+}
+
+.local-ceduanalytics .cea-kpis-lg .cea-kpi-note {
+    font-size: .76rem;
+}
+
+.local-ceduanalytics .cea-kpi-icon {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--cea-orange);
+    color: #fff;
+    font-size: .9rem;
+}
+
+.local-ceduanalytics .cea-kpiblock-courses .cea-kpi-icon {
+    background: var(--cea-blue);
+}
+
+.local-ceduanalytics .cea-kpis-lg > .cea-kpi-newenrol,
+.local-ceduanalytics .cea-kpis-lg > .cea-kpi-h_active {
+    padding-bottom: 38px;
+}
+
+/* Up to 1600 px (most laptops), three tiles per row are too narrow beside the menu: two per row. */
+@media (max-width: 1599.98px) {
+    .local-ceduanalytics .cea-kpis-lg > .cea-kpi {
+        flex-basis: calc(50% - 6px);
+    }
+}
+
+/* Narrower screens: the blocks one below the other (the divider becomes horizontal). */
+@media (max-width: 1199.98px) {
+    .local-ceduanalytics .cea-kpigroups {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 18px;
+    }
+
+    .local-ceduanalytics .cea-kpiblock-students {
+        padding-right: 0;
+    }
+
+    .local-ceduanalytics .cea-kpiblock-courses {
+        padding-top: 18px;
+        padding-left: 0;
+        border-top: 1px dashed #c9d3e2;
+        border-left: 0;
+    }
+
+    .local-ceduanalytics .cea-kpis-lg > .cea-kpi {
+        flex-basis: calc(25% - 9px);
+    }
+}
+
+@media (max-width: 767.98px) {
+    .local-ceduanalytics .cea-kpis-lg > .cea-kpi {
+        flex-basis: calc(50% - 6px);
+    }
+}
+
+@media (max-width: 479.98px) {
+    .local-ceduanalytics .cea-kpis-lg > .cea-kpi {
+        flex-basis: 100%;
+    }
+}
+
+/* F16.6-8 Report centre: actions of the summary, report and data spreadsheet. */
+.local-ceduanalytics .cea-cta-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
 }

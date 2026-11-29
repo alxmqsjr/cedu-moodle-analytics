@@ -20,22 +20,19 @@
     Home page.
 
     Example context (json):
-    {"offseason": false, "offseasontext": "", "comparelabel": "", "kpis": [], "chart": "", "haschart": false,
+    {"comparelabel": "", "kpigroups": [], "chart": "", "haschart": false,
      "chartempty": "", "unitlabel": "por semana", "attention": [], "milestones": {"hasrows": false},
      "ufbars": {"hasbars": false}, "courses": {"hasrows": false}, "remobilise": []}
 }}
-{{#offseason}}
-    <div class="cea-alert cea-alert-info cea-offseason">
-        <i class="fa-solid fa-moon" aria-hidden="true"></i>
-        <div>
-            <strong>{{#str}} home_offseason_title, local_ceduanalytics {{/str}}</strong>
-            <p>{{offseasontext}}</p>
-        </div>
-    </div>
-{{/offseason}}
-
 <p class="cea-compare"><i class="fa-solid fa-arrow-trend-up" aria-hidden="true"></i> {{comparelabel}}</p>
-{{> local_ceduanalytics/kpis }}
+<div class="cea-kpigroups">
+    {{#kpigroups}}
+        <section class="cea-kpiblock {{blockclass}}">
+            <h2 class="cea-kpiblock-title">{{title}}</h2>
+            {{> local_ceduanalytics/kpis }}
+        </section>
+    {{/kpigroups}}
+</div>
 
 <div class="cea-grid-main">
     <section class="cea-card">

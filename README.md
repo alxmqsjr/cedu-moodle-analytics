@@ -1,4 +1,4 @@
-# Cedu Moodle Analytics
+# CEdu Moodle Analytics
 
 Painel de gestão da plataforma EAD do **Cemaden Educação** (Centro Nacional de Monitoramento e Alertas de Desastres
 Naturais), como plugin local para o Moodle 4.5. Criado especificamente para esse projeto.
@@ -15,9 +15,9 @@ Naturais), como plugin local para o Moodle 4.5. Criado especificamente para esse
 
 ## Acesso e requisitos
 - Acesso: administradores do site, por Administração do site › Geral › Estatísticas e dados do Moodle, por
-  Administração do site › Relatórios › Cedu Moodle Analytics e, com o tema Stream, pelo menu Gerenciar. As
+  Administração do site › Relatórios › CEdu Moodle Analytics e, com o tema Stream, pelo menu Gerenciar. As
   capabilities `local/ceduanalytics:*` não têm arquétipos.
-- Configurações: Administração do site › Plugins › Plugins locais › Cedu Moodle Analytics.
+- Configurações: Administração do site › Plugins › Plugins locais › CEdu Moodle Analytics.
 - Requisitos: Moodle 4.5 (2024100700) ou superior na série 4.5; MySQL/MariaDB (o tamanho das tabelas na aba
   Desempenho usa o `information_schema`; o restante é portável).
 

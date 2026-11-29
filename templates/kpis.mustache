@@ -17,17 +17,19 @@
 {{!
     @template local_ceduanalytics/kpis
 
-    KPI tiles: value, variation against the comparison period, help, sparkline and link to the list behind.
+    KPI tiles: value, variation against the comparison period, help, sparkline and link to the list behind. Optional:
+    an icon per tile and an extra class for the group (kpisclass, used by the Home blocks).
 
     Example context (json):
     {"kpis": [{"key": "students", "label": "Estudantes", "help": "Quantos", "value": "431", "hasdelta": true,
                "delta": {"text": "+12%", "direction": "up", "good": true, "title": "Período anterior: 384"},
-               "url": "#", "spark": "", "lowconf": false, "note": ""}]}
+               "url": "#", "spark": "", "lowconf": false, "note": "", "icon": "fa-users"}], "kpisclass": ""}
 }}
-<div class="cea-kpis">
+<div class="cea-kpis {{kpisclass}}">
     {{#kpis}}
         <div class="cea-kpi cea-kpi-{{key}}">
             <div class="cea-kpi-head">
+                {{#icon}}<span class="cea-kpi-icon" aria-hidden="true"><i class="fa-solid {{icon}}"></i></span>{{/icon}}
                 <span class="cea-kpi-label">{{label}}</span>
                 <span class="cea-info" tabindex="0" role="note" title="{{help}}" aria-label="{{help}}">
                     <i class="fa-solid fa-circle-info" aria-hidden="true"></i>

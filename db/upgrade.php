@@ -15,7 +15,7 @@
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 /**
- * Upgrade steps for Cedu Moodle Analytics.
+ * Upgrade steps for CEdu Moodle Analytics.
  *
  * @package    local_ceduanalytics
  * @copyright  2026 Alexandre Marques <https://github.com/alxmqsjr>

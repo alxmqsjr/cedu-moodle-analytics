@@ -146,6 +146,9 @@ class reports extends base {
         $entries = $this->entries();
         return $this->render('reports', [
             'bulletinurl' => $this->url(['view' => 'bulletin'])->out(false),
+            'pdfurl' => $this->download_url('bulletin'),
+            'reporturl' => $this->download_url('report'),
+            'dataurl' => $this->download_url('data'),
             'periodlabel' => $this->filters->period_label(),
             'pages' => $entries,
             'count' => array_sum(array_column($entries, 'count')),
@@ -155,11 +158,56 @@ class reports extends base {
     }
 
     /**
+     * Link to a generated file (download.php) with the active filters.
+     *
+     * @param string $type bulletin, report or data
+     * @return string
+     */
+    protected function download_url(string $type): string {
+        return (new \moodle_url('/local/ceduanalytics/download.php', ['type' => $type] + $this->filters->params()))
+            ->out(false);
+    }
+
+    /**
      * Executive bulletin: one printable page with the summary of the period.
      *
      * @return string
      */
     protected function bulletin_content(): string {
+        $s = fn($k, $a = null) => get_string($k, 'local_ceduanalytics', $a);
+        $d = $this->bulletin_data();
+        $timeline = $d['timeline'];
+        $chart = array_sum($timeline['active']) + array_sum($timeline['enrolments']) > 0 ? charts::line($timeline['labels'], [
+            $s('series_active') => $timeline['active'],
+            $s('series_newenrol') => $timeline['enrolments'],
+        ], false, [charts::GREEN, charts::ORANGE]) : '';
+        return $this->render('bulletin', [
+            'sitename' => $d['sitename'],
+            'logourl' => local_ceduanalytics_get_logo_url(),
+            'periodlabel' => $d['period'],
+            'compare' => $d['compare'],
+            'filters' => $d['filters'],
+            'hasfilters' => !empty($d['filters']),
+            'generated' => $d['generated'],
+            'numbers' => $d['numbers'],
+            'chart' => $chart,
+            'haschart' => $chart !== '',
+            'ufs' => charts::bars($d['ufitems'], $d['users'], 'blue'),
+            'ufnote' => $d['ufnote'],
+            'segments' => charts::bars($d['segitems'], $d['users'], 'green'),
+            'courses' => $d['courses']->export_for_template(),
+            'backurl' => $this->url(['view' => ''])->out(false),
+            'pdfurl' => has_capability('local/ceduanalytics:export', \context_system::instance())
+                ? $this->download_url('bulletin') : '',
+        ]);
+    }
+
+    /**
+     * Data of the executive summary, shared by the screen and the PDF.
+     *
+     * @return array
+     */
+    public function bulletin_data(): array {
         $s = fn($k, $a = null) => get_string($k, 'local_ceduanalytics', $a);
         $scope = new scope($this->filters);
         $prev = $scope->previous();
@@ -185,10 +233,6 @@ class reports extends base {
             $num('notstarted', $sum['situations']['notstarted'], $p['situations']['notstarted'] ?? null, false, false),
         ];
         $timeline = indicators::timeline($scope);
-        $chart = array_sum($timeline['active']) + array_sum($timeline['enrolments']) > 0 ? charts::line($timeline['labels'], [
-            $s('series_active') => $timeline['active'],
-            $s('series_newenrol') => $timeline['enrolments'],
-        ], false, [charts::GREEN, charts::ORANGE]) : '';
 
         // Reach.
         $ufs = [];
@@ -219,24 +263,22 @@ class reports extends base {
 
         $active = $this->filters->export_for_template(navigation::page('home')['filters'], 'home');
 
-        return $this->render('bulletin', [
+        return [
             'sitename' => fmt::text($GLOBALS['SITE']->fullname),
-            'logourl' => local_ceduanalytics_get_logo_url(),
-            'periodlabel' => $this->filters->period_label(),
+            'period' => $this->filters->period_label(),
+            'range' => $s('rep_r_range', ['from' => fmt::date($scope->from), 'to' => fmt::date($scope->to - 1)]),
             'compare' => $prev ? $s('home_compare', ['from' => fmt::date($prev->from), 'to' => fmt::date($prev->to - 1)])
                 : $s('home_nocompare'),
             'filters' => $active['active'] ?? [],
-            'hasfilters' => !empty($active['active']),
             'generated' => $s('rep_b_generated', ['date' => fmt::datetime(time()), 'user' => fullname($GLOBALS['USER'])]),
             'numbers' => $numbers,
-            'chart' => $chart,
-            'haschart' => $chart !== '',
-            'ufs' => charts::bars($ufitems, count($users), 'blue'),
+            'timeline' => $timeline,
+            'ufitems' => $ufitems,
+            'users' => count($users),
             'ufnote' => $s('rep_b_ufnote', ['states' => fmt::int(count($ufs)), 'unknown' => fmt::int($unknown)]),
-            'segments' => charts::bars($segitems, count($users), 'green'),
-            'courses' => $this->get_dataset('bcourses')->export_for_template(),
-            'backurl' => $this->url(['view' => ''])->out(false),
-        ]);
+            'segitems' => $segitems,
+            'courses' => $this->get_dataset('bcourses'),
+        ];
     }
 
     /**

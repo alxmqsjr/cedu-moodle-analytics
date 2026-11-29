@@ -17,17 +17,17 @@
 {{!
     @template local_ceduanalytics/bulletin
 
-    Printable executive bulletin of the period.
+    Executive summary of the period on screen, with the link to the PDF (A4).
 
     Example context (json):
     {"sitename": "Cemaden Educação", "logourl": "", "periodlabel": "Últimos 12 meses", "compare": "", "filters": [],
      "hasfilters": false, "generated": "", "numbers": [{"label": "Estudantes", "value": "10", "hasdelta": false, "prev": ""}],
      "chart": "", "haschart": false, "ufs": {"hasbars": false}, "ufnote": "", "segments": {"hasbars": false},
-     "courses": {"hasrows": false, "id": "bcourses"}, "backurl": "#"}
+     "courses": {"hasrows": false, "id": "bcourses"}, "backurl": "#", "pdfurl": "#"}
 }}
 <div class="cea-bulletin-actions">
     <a class="btn cea-btn-ghost" href="{{backurl}}"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> {{#str}} page_reports, local_ceduanalytics {{/str}}</a>
-    <button type="button" class="btn btn-primary" data-action="cea-print"><i class="fa-solid fa-print" aria-hidden="true"></i> {{#str}} rep_print, local_ceduanalytics {{/str}}</button>
+    {{#pdfurl}}<a class="btn btn-primary cea-btn-download" href="{{pdfurl}}"><i class="fa-solid fa-file-pdf" aria-hidden="true"></i> {{#str}} rep_bulletin_pdf, local_ceduanalytics {{/str}}</a>{{/pdfurl}}
 </div>
 
 <article class="cea-bulletin">

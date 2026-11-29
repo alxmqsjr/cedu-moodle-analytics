@@ -15,7 +15,7 @@
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 /**
- * Version information for Cedu Moodle Analytics.
+ * Version information for CEdu Moodle Analytics.
  *
  * @package    local_ceduanalytics
  * @copyright  2026 Alexandre Marques <https://github.com/alxmqsjr>
@@ -25,8 +25,8 @@
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->component = 'local_ceduanalytics';
-$plugin->version   = 2026112102;
+$plugin->version   = 2026112902;
 $plugin->requires  = 2024100700;
 $plugin->supported = [405, 405];
 $plugin->maturity  = MATURITY_STABLE;
-$plugin->release   = '1.0.0';
+$plugin->release   = '1.1.0';

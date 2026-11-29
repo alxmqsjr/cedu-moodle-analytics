@@ -29,7 +29,7 @@ namespace local_ceduanalytics\local;
  */
 class navigation {
     /** @var string[] Groups in order. */
-    const GROUPS = ['start', 'students', 'courses', 'team', 'reach', 'reports', 'platform'];
+    const GROUPS = ['start', 'students', 'courses', 'reach', 'team', 'reports', 'platform'];
 
     /** @var string Default page. */
     const DEFAULT = 'home';
@@ -77,14 +77,14 @@ class navigation {
             'feedback' => ['group' => 'courses', 'icon' => 'fa-comment-dots', 'phase' => 5, 'filters' => ['period', 'line',
                 'course'],
                 'class' => page\feedback::class],
-            'team' => ['group' => 'team', 'icon' => 'fa-chalkboard-user', 'phase' => 4, 'filters' => $period,
-                'counter' => 'team', 'class' => page\team::class],
-            'teacher' => ['group' => 'team', 'icon' => 'fa-user-tie', 'phase' => 4, 'filters' => $period,
-                'class' => page\teacher::class, 'hidden' => true, 'parent' => 'team'],
             'map' => ['group' => 'reach', 'icon' => 'fa-map-location-dot', 'phase' => 5, 'filters' => $all,
                 'class' => page\map::class],
             'audience' => ['group' => 'reach', 'icon' => 'fa-id-card', 'phase' => 5, 'filters' => $all,
                 'class' => page\audience::class],
+            'team' => ['group' => 'team', 'icon' => 'fa-chalkboard-user', 'phase' => 4, 'filters' => $period,
+                'counter' => 'team', 'class' => page\team::class],
+            'teacher' => ['group' => 'team', 'icon' => 'fa-user-tie', 'phase' => 4, 'filters' => $period,
+                'class' => page\teacher::class, 'hidden' => true, 'parent' => 'team'],
             'reports' => ['group' => 'reports', 'icon' => 'fa-file-export', 'phase' => 6, 'filters' => $all,
                 'class' => page\reports::class],
             'security' => ['group' => 'platform', 'icon' => 'fa-shield-halved', 'phase' => 6, 'filters' => $period,

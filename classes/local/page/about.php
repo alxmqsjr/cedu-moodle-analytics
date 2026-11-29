@@ -31,7 +31,7 @@ use local_ceduanalytics\local\snapshot;
 class about extends base {
     /** @var string[] Glossary terms (strings about_term_<key> and about_term_<key>_def). */
     const TERMS = ['student', 'enrolment', 'period', 'comparison', 'active', 'situation', 'progress', 'pace', 'completion',
-        'offseason', 'line', 'health', 'segment', 'uf', 'lowconf', 'queue', 'effectiveness', 'unanswered', 'replytime',
+        'line', 'health', 'segment', 'uf', 'lowconf', 'queue', 'effectiveness', 'unanswered', 'replytime',
         'watched', 'severity'];
 
     /** @var string[] Common reading topics (about_read_<key> and about_read_<key>_text). */

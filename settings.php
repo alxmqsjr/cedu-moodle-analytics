@@ -15,7 +15,7 @@
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 /**
- * Admin settings and navigation entry for Cedu Moodle Analytics.
+ * Admin settings and navigation entry for CEdu Moodle Analytics.
  *
  * @package    local_ceduanalytics
  * @copyright  2026 Alexandre Marques <https://github.com/alxmqsjr>

@@ -17,10 +17,11 @@
 {{!
     @template local_ceduanalytics/reports
 
-    Report centre: executive summary and one spreadsheet per page (one sheet per list).
+    Report centre: executive summary (screen and PDF), period report (DOCX), data spreadsheet (XLSX) and one
+    spreadsheet per page (one sheet per list).
 
     Example context (json):
-    {"bulletinurl": "#", "periodlabel": "Últimos 12 meses", "count": 2, "spreadsheets": 1, "canexport": true,
+    {"bulletinurl": "#", "pdfurl": "#", "reporturl": "#", "dataurl": "#", "periodlabel": "Últimos 12 meses", "count": 2, "spreadsheets": 1, "canexport": true,
      "pages": [{"group": "Estudantes", "page": "Visão geral", "pageid": "students", "icon": "fa-users", "url": "#",
         "lists": [{"label": "Por estudante"}, {"label": "Por matrícula"}], "count": 2, "downloadlabel": "Baixar", "xlsx": "#"}]}
 }}
@@ -29,7 +30,26 @@
         <h2><i class="fa-solid fa-newspaper" aria-hidden="true"></i> {{#str}} rep_bulletin, local_ceduanalytics {{/str}}</h2>
         <p>{{#str}} rep_bulletin_help, local_ceduanalytics, {{periodlabel}} {{/str}}</p>
     </div>
-    <a class="btn btn-primary" href="{{bulletinurl}}"><i class="fa-solid fa-file-lines" aria-hidden="true"></i> {{#str}} rep_bulletin_open, local_ceduanalytics {{/str}}</a>
+    <div class="cea-cta-actions">
+        <a class="btn cea-btn-ghost" href="{{bulletinurl}}"><i class="fa-solid fa-file-lines" aria-hidden="true"></i> {{#str}} rep_bulletin_open, local_ceduanalytics {{/str}}</a>
+        {{#canexport}}<a class="btn cea-btn-download" href="{{pdfurl}}"><i class="fa-solid fa-file-pdf" aria-hidden="true"></i> {{#str}} rep_bulletin_pdf, local_ceduanalytics {{/str}}</a>{{/canexport}}
+    </div>
+</section>
+
+<section class="cea-card cea-bulletin-cta">
+    <div>
+        <h2><i class="fa-solid fa-file-word" aria-hidden="true"></i> {{#str}} rep_report, local_ceduanalytics {{/str}}</h2>
+        <p>{{#str}} rep_report_help, local_ceduanalytics, {{periodlabel}} {{/str}}</p>
+    </div>
+    {{#canexport}}<a class="btn cea-btn-download" href="{{reporturl}}"><i class="fa-solid fa-file-word" aria-hidden="true"></i> {{#str}} rep_report, local_ceduanalytics {{/str}}</a>{{/canexport}}
+</section>
+
+<section class="cea-card cea-bulletin-cta">
+    <div>
+        <h2><i class="fa-solid fa-table" aria-hidden="true"></i> {{#str}} rep_data, local_ceduanalytics {{/str}}</h2>
+        <p>{{#str}} rep_data_help, local_ceduanalytics {{/str}}</p>
+    </div>
+    {{#canexport}}<a class="btn cea-btn-download" href="{{dataurl}}"><i class="fa-solid fa-file-excel" aria-hidden="true"></i> {{#str}} rep_data_button, local_ceduanalytics {{/str}}</a>{{/canexport}}
 </section>
 
 <section class="cea-card">

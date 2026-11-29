@@ -241,7 +241,9 @@ class completions extends base {
                 'student' => $str('col_student'), 'email' => $str('col_email'), 'course' => $str('col_course'),
                 'date' => $str('col_certified_on'), 'days' => $str('col_certdays'), 'grade' => $str('col_grade'),
             ], ['days', 'grade']);
-            $list = array_filter($rows, fn($r) => $r->timecertified >= $scope->from && $r->timecertified < $scope->to);
+            // Only issued certificates: with "all" the period starts at 0, which a missing date would also match.
+            $list = array_filter($rows, fn($r) => $r->timecertified > 0 && $r->timecertified >= $scope->from
+                && $r->timecertified < $scope->to);
             usort($list, fn($a, $b) => $b->timecertified <=> $a->timecertified);
             foreach ($list as $r) {
                 $name = fullname($r);

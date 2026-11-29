@@ -15,7 +15,7 @@
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 /**
- * Cedu Moodle Analytics: dashboard entry point (router).
+ * CEdu Moodle Analytics: dashboard entry point (router).
  *
  * @package    local_ceduanalytics
  * @copyright  2026 Alexandre Marques <https://github.com/alxmqsjr>

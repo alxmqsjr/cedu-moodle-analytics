@@ -251,6 +251,7 @@ abstract class base {
      * @param string $spark Sparkline SVG
      * @param bool $lowconf Base below the minimum number of cases
      * @param string $note Small text under the value
+     * @param string $icon Font Awesome icon shown beside the label (fa-*)
      * @return array
      */
     protected function kpi(
@@ -260,7 +261,8 @@ abstract class base {
         ?\moodle_url $url = null,
         string $spark = '',
         bool $lowconf = false,
-        string $note = ''
+        string $note = '',
+        string $icon = ''
     ): array {
         return [
             'key' => $key,
@@ -273,6 +275,7 @@ abstract class base {
             'spark' => $spark,
             'lowconf' => $lowconf,
             'note' => $note,
+            'icon' => $icon,
         ];
     }
 

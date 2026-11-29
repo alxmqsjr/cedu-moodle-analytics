@@ -21,6 +21,7 @@ use local_ceduanalytics\local\charts;
 use local_ceduanalytics\local\dataset;
 use local_ceduanalytics\local\fmt;
 use local_ceduanalytics\local\indicators;
+use local_ceduanalytics\local\overview;
 use local_ceduanalytics\local\scope;
 use local_ceduanalytics\local\snapshot;
 
@@ -32,9 +33,6 @@ use local_ceduanalytics\local\snapshot;
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class home extends base {
-    /** @var int Fewer active students than this in the last 14 days = between cycles. */
-    const OFFSEASON_THRESHOLD = 5;
-
     /** @var int Days ahead for the upcoming milestones. */
     const MILESTONE_DAYS = 60;
 
@@ -62,80 +60,7 @@ class home extends base {
         $p = $prev ? indicators::summary($prev) : null;
         $timeline = indicators::timeline($scope);
 
-        $recent = indicators::recent_active(14);
-        $offseason = $recent < self::OFFSEASON_THRESHOLD;
-        $lastbusy = indicators::last_busy_day(self::OFFSEASON_THRESHOLD);
-
-        $kpis = [
-            $this->kpi(
-                'students',
-                fmt::int($s['students']),
-                $p ? fmt::delta($s['students'], $p['students']) : null,
-                $this->link('students')
-            ),
-            $this->kpi(
-                'active',
-                fmt::int($s['active']),
-                $p ? fmt::delta($s['active'], $p['active']) : null,
-                $this->link('participation'),
-                charts::sparkline($timeline['active'], '#43b000')
-            ),
-            $this->kpi(
-                'newenrol',
-                fmt::int($s['newenrol']),
-                $p ? fmt::delta($s['newenrol'], $p['newenrol']) : null,
-                $this->link('arrivals'),
-                charts::sparkline($timeline['enrolments'], '#0096ff')
-            ),
-            $this->kpi(
-                'certified',
-                fmt::int($s['certified']),
-                $p ? fmt::delta($s['certified'], $p['certified']) : null,
-                $this->link('students', ['situation' => 'certified', 'view' => 'enrolments'])
-            ),
-            $this->kpi(
-                'certrate',
-                $s['certrate'] === null ? '—' : fmt::percent($s['certrate']),
-                $p && $p['certrate'] !== null && $s['certrate'] !== null ? fmt::delta(
-                    $s['certrate'],
-                    $p['certrate'],
-                    true,
-                    true
-                ) : null,
-                $this->link('students', ['situation' => 'certified', 'view' => 'enrolments']),
-                '',
-                fmt::lowconf($s['enrolments']),
-                get_string('kpi_of_enrolments', 'local_ceduanalytics', fmt::int($s['enrolments']))
-            ),
-            $this->kpi(
-                'notstarted',
-                fmt::int($s['situations']['notstarted']),
-                $p ? fmt::delta($s['situations']['notstarted'], $p['situations']['notstarted'], false) : null,
-                $this->link('students', ['situation' => 'notstarted', 'view' => 'enrolments']),
-                '',
-                false,
-                fmt::pct($s['situations']['notstarted'], $s['enrolments']) . ' ' . get_string(
-                    'kpi_of_enrolments_short',
-                    'local_ceduanalytics'
-                )
-            ),
-            $this->kpi('support', fmt::int($s['support']), null, $this->link('students', ['situation' => 'inactive',
-                'view' => 'enrolments'])),
-            $this->kpi(
-                'grade',
-                $s['gradeavg'] === null ? '—' : fmt::percent($s['gradeavg']),
-                $p && $p['gradeavg'] !== null && $s['gradeavg'] !== null ? fmt::delta(
-                    $s['gradeavg'],
-                    $p['gradeavg'],
-                    true,
-                    true
-                ) : null,
-                null,
-                '',
-                fmt::lowconf($s['gradecount']),
-                get_string('kpi_grades_count', 'local_ceduanalytics', fmt::int($s['gradecount']))
-            ),
-        ];
+        $kpigroups = $this->tile_groups();
 
         $chart = array_sum($timeline['active']) + array_sum($timeline['enrolments']) > 0 ? charts::line($timeline['labels'], [
             get_string('series_active', 'local_ceduanalytics') => $timeline['active'],
@@ -146,17 +71,12 @@ class home extends base {
         $milestones = $this->get_dataset('milestones');
 
         return $this->render('home', [
-            'offseason' => $offseason,
-            'offseasontext' => get_string('home_offseason_text', 'local_ceduanalytics', [
-                'recent' => fmt::int($recent),
-                'lastbusy' => $lastbusy ? fmt::date($lastbusy) : get_string('never'),
-            ]),
             'comparelabel' => $prev ? get_string(
                 'home_compare',
                 'local_ceduanalytics',
                 ['from' => fmt::date($prev->from), 'to' => fmt::date($prev->to - 1)]
             ) : get_string('home_nocompare', 'local_ceduanalytics'),
-            'kpis' => $kpis,
+            'kpigroups' => $kpigroups,
             'chart' => $chart,
             'haschart' => $chart !== '',
             'chartempty' => $this->empty_state(
@@ -171,6 +91,257 @@ class home extends base {
             'courses' => $this->get_dataset('courses')->export_for_template(),
             'remobilise' => $this->remobilise($scope),
         ]);
+    }
+
+    /**
+     * The Home tiles in their two blocks (students, courses). Also used by the period report.
+     *
+     * @return array[] list of ['title' => string, 'kpisclass' => string, 'kpis' => array]
+     */
+    public function tile_groups(): array {
+        $scope = new scope($this->filters);
+        $prev = $scope->previous();
+        $s = indicators::summary($scope);
+        $p = $prev ? indicators::summary($prev) : null;
+        $timeline = indicators::timeline($scope);
+        $range = ['from' => fmt::date($scope->from), 'to' => fmt::date($scope->to - 1)];
+        return [
+            ['title' => get_string('home_block_students', 'local_ceduanalytics', $range), 'blockclass' => 'cea-kpiblock-students',
+                'kpisclass' => 'cea-kpis-lg', 'kpis' => $this->student_tiles($scope, $prev, $s, $p, $timeline)],
+            ['title' => get_string('home_block_courses', 'local_ceduanalytics', $range), 'blockclass' => 'cea-kpiblock-courses',
+                'kpisclass' => 'cea-kpis-lg', 'kpis' => $this->course_tiles($scope, $prev, $s, $p)],
+        ];
+    }
+
+    /**
+     * Tiles about the students of the period.
+     *
+     * @param scope $scope
+     * @param scope|null $prev
+     * @param array $s summary of the period
+     * @param array|null $p summary of the comparison period
+     * @param array $timeline
+     * @return array
+     */
+    protected function student_tiles(scope $scope, ?scope $prev, array $s, ?array $p, array $timeline): array {
+        $str = fn($k, $a = null) => get_string($k, 'local_ceduanalytics', $a);
+        $o = overview::students($scope);
+        $po = $prev ? overview::students($prev) : null;
+        $situation = fn(array $x, string $key) => (int)($x['situations'][$key] ?? 0);
+        $ofenrol = fn(int $n) => fmt::pct($n, $s['enrolments']) . ' ' . $str('kpi_of_enrolments_short');
+        return [
+            $this->kpi(
+                'h_students',
+                fmt::int($s['students']),
+                $p ? fmt::delta($s['students'], $p['students']) : null,
+                $this->link('students'),
+                '',
+                false,
+                '',
+                'fa-users'
+            ),
+            $this->kpi(
+                'newenrol',
+                fmt::int($s['newenrol']),
+                $p ? fmt::delta($s['newenrol'], $p['newenrol']) : null,
+                $this->link('arrivals'),
+                charts::sparkline($timeline['enrolments'], '#0096ff'),
+                false,
+                '',
+                'fa-user-plus'
+            ),
+            $this->kpi(
+                'h_location',
+                $str('kpi_h_location_value', ['states' => fmt::int($o['states']), 'cities' => fmt::int($o['cities'])]),
+                null,
+                $this->link('map'),
+                '',
+                false,
+                $o['nouf'] ? $str('kpi_h_location_note', fmt::int($o['nouf'])) : '',
+                'fa-map-location-dot'
+            ),
+            $this->kpi(
+                'h_active',
+                fmt::int($s['active']),
+                $p ? fmt::delta($s['active'], $p['active']) : null,
+                $this->link('participation'),
+                charts::sparkline($timeline['active'], '#43b000'),
+                false,
+                '',
+                'fa-person-running'
+            ),
+            $this->kpi(
+                'h_certstudents',
+                fmt::int($s['certusers']),
+                $p ? fmt::delta($s['certusers'], $p['certusers']) : null,
+                $this->link('completions'),
+                '',
+                false,
+                '',
+                'fa-user-graduate'
+            ),
+            $this->kpi(
+                'h_certrate',
+                $s['certrate'] === null ? '—' : fmt::percent($s['certrate']),
+                $p && $p['certrate'] !== null && $s['certrate'] !== null ? fmt::delta(
+                    $s['certrate'],
+                    $p['certrate'],
+                    true,
+                    true
+                ) : null,
+                $this->link('completions'),
+                '',
+                fmt::lowconf($s['enrolments']),
+                $str('kpi_of_enrolments', fmt::int($s['enrolments'])),
+                'fa-percent'
+            ),
+            $this->kpi(
+                'h_segments',
+                fmt::int($o['segments']),
+                $po ? fmt::delta($o['segments'], $po['segments']) : null,
+                $this->link('audience'),
+                '',
+                false,
+                $o['topsegment'] !== '' ? $str('kpi_h_segments_note', ['segment' => $o['topsegment'],
+                    'n' => fmt::int($o['topsegmentcount'])]) : '',
+                'fa-id-card'
+            ),
+            $this->kpi(
+                'h_inactive',
+                fmt::int($situation($s, 'inactive')),
+                $p ? fmt::delta($situation($s, 'inactive'), $situation($p, 'inactive'), false) : null,
+                $this->link('students', ['situation' => 'inactive', 'view' => 'enrolments']),
+                '',
+                false,
+                $ofenrol($situation($s, 'inactive')),
+                'fa-user-clock'
+            ),
+            $this->kpi(
+                'notstarted',
+                fmt::int($situation($s, 'notstarted')),
+                $p ? fmt::delta($situation($s, 'notstarted'), $situation($p, 'notstarted'), false) : null,
+                $this->link('students', ['situation' => 'notstarted', 'view' => 'enrolments']),
+                '',
+                false,
+                $ofenrol($situation($s, 'notstarted')),
+                'fa-door-closed'
+            ),
+        ];
+    }
+
+    /**
+     * Tiles about the courses of the period.
+     *
+     * @param scope $scope
+     * @param scope|null $prev
+     * @param array $s summary of the period
+     * @param array|null $p summary of the comparison period
+     * @return array
+     */
+    protected function course_tiles(scope $scope, ?scope $prev, array $s, ?array $p): array {
+        $str = fn($k, $a = null) => get_string($k, 'local_ceduanalytics', $a);
+        $o = overview::courses($scope);
+        $po = $prev ? overview::courses($prev) : null;
+        $delta = fn(string $k) => $po ? fmt::delta($o[$k], $po[$k]) : null;
+        return [
+            $this->kpi(
+                'h_courses',
+                fmt::int($o['courses']),
+                $delta('courses'),
+                $this->link('courses'),
+                '',
+                false,
+                // The page "All courses" lists every course of Moodle, also those without students in the period.
+                $str('kpi_h_courses_note', ['total' => fmt::int($o['total']), 'other' => fmt::int($o['total'] - $o['courses'])]),
+                'fa-book-open'
+            ),
+            // Situation now (not a figure of the period): no comparison.
+            $this->kpi(
+                'h_activecourses',
+                fmt::int($o['active']),
+                null,
+                $this->link('courses'),
+                '',
+                false,
+                $str('kpi_h_activecourses_note', fmt::int($o['courses'] - $o['active'])),
+                'fa-play'
+            ),
+            $this->kpi(
+                'h_editions',
+                fmt::int($o['editions']),
+                $delta('editions'),
+                $this->link('editions'),
+                '',
+                false,
+                $str('kpi_h_editions_note', fmt::int($o['lines'])),
+                'fa-layer-group'
+            ),
+            $this->kpi(
+                'h_certificates',
+                fmt::int($s['certified']),
+                $p ? fmt::delta($s['certified'], $p['certified']) : null,
+                $this->link('completions'),
+                '',
+                false,
+                '',
+                'fa-award'
+            ),
+            $this->kpi(
+                'grade',
+                $s['gradeavg'] === null ? '—' : fmt::percent($s['gradeavg']),
+                $p && $p['gradeavg'] !== null && $s['gradeavg'] !== null ? fmt::delta(
+                    $s['gradeavg'],
+                    $p['gradeavg'],
+                    true,
+                    true
+                ) : null,
+                $this->link('assessments'),
+                '',
+                fmt::lowconf($s['gradecount']),
+                $str('kpi_grades_count', fmt::int($s['gradecount'])),
+                'fa-star-half-stroke'
+            ),
+            $this->kpi(
+                'h_materials',
+                fmt::int($o['materials']),
+                $delta('materials'),
+                $this->link('materials'),
+                '',
+                false,
+                '',
+                'fa-photo-film'
+            ),
+            $this->kpi(
+                'h_feedback',
+                fmt::int($o['feedback']),
+                $delta('feedback'),
+                $this->link('feedback'),
+                '',
+                false,
+                $str('kpi_h_feedback_note', fmt::int($o['feedbackactivities'])),
+                'fa-comment-dots'
+            ),
+            $this->kpi(
+                'h_assessments',
+                fmt::int($o['assessments']),
+                $delta('assessments'),
+                $this->link('assessments'),
+                '',
+                false,
+                $str('kpi_h_assessments_note', fmt::int($o['attempts'])),
+                'fa-list-check'
+            ),
+            $this->kpi(
+                'h_neveraccessed',
+                fmt::int($o['neveraccessed']),
+                $po ? fmt::delta($o['neveraccessed'], $po['neveraccessed'], false) : null,
+                $this->link('courses'),
+                '',
+                false,
+                $str('kpi_h_neveraccessed_note', fmt::int($o['courses'])),
+                'fa-eye-slash'
+            ),
+        ];
     }
 
     /**

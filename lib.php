@@ -15,7 +15,7 @@
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 /**
- * Library callbacks for Cedu Moodle Analytics.
+ * Library callbacks for CEdu Moodle Analytics.
  *
  * @package    local_ceduanalytics
  * @copyright  2026 Alexandre Marques <https://github.com/alxmqsjr>
@@ -72,6 +72,27 @@ function local_ceduanalytics_get_logo_url(): moodle_url {
         );
     }
     return $OUTPUT->image_url('logo', 'local_ceduanalytics');
+}
+
+/**
+ * The logo as PNG bytes, for the generated files (PDF and DOCX): the logo set in the settings when it is a PNG,
+ * otherwise the logo of the plugin.
+ *
+ * @return string|null
+ */
+function local_ceduanalytics_get_logo_png(): ?string {
+    global $CFG;
+    $logo = get_config('local_ceduanalytics', 'logo');
+    if (!empty($logo)) {
+        $fs = get_file_storage();
+        foreach ($fs->get_area_files(context_system::instance()->id, 'local_ceduanalytics', 'logo', 0, 'id', false) as $file) {
+            if ($file->get_mimetype() === 'image/png') {
+                return $file->get_content();
+            }
+        }
+    }
+    $path = $CFG->dirroot . '/local/ceduanalytics/pix/logo.png';
+    return is_readable($path) ? file_get_contents($path) : null;
 }
 
 /**

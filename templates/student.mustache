@@ -30,7 +30,7 @@
         <div class="cea-profile-pic">{{{picture}}}</div>
         <div class="cea-profile-id">
             <h2>{{fullname}}{{{dualmark}}} {{#suspended}}<span class="cea-badge cea-badge-danger">{{#str}} suspended, core {{/str}}</span>{{/suspended}}</h2>
-            <p class="cea-muted"><i class="fa-regular fa-envelope" aria-hidden="true"></i> {{email}} · {{username}} · {{auth}}</p>
+            <p class="cea-muted"><i class="fa-regular fa-envelope" aria-hidden="true"></i> {{email}}{{#username}} · {{username}}{{/username}} · {{auth}}</p>
             <div class="cea-profile-links">
                 {{#links}}<a class="btn cea-btn-ghost btn-sm" href="{{url}}"><i class="fa-solid {{icon}}" aria-hidden="true"></i> {{label}}</a>{{/links}}
             </div>

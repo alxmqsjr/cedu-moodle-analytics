@@ -145,7 +145,9 @@ class student extends base {
             'fullname' => fullname($u),
             'dualmark' => \local_ceduanalytics\local\people::dual_mark((int)$u->id),
             'email' => $u->email,
-            'username' => $u->username,
+            // Self-registration uses the e-mail as the username: show it only when it is different.
+            'username' => \core_text::strtolower(trim($u->username)) === \core_text::strtolower(trim($u->email))
+                ? '' : $u->username,
             'auth' => $u->auth,
             'suspended' => (bool)$u->suspended,
             'uf' => $attr && $attr->uf ? $attr->uf . ' — ' . \local_ceduanalytics\local\br::state_name($attr->uf) : '—',

@@ -15,7 +15,7 @@
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 /**
- * Capabilities for Cedu Moodle Analytics.
+ * Capabilities for CEdu Moodle Analytics.
  *
  * No archetypes are granted on purpose: only site administrators (who hold
  * every capability implicitly) can use the dashboard, unless an administrator
