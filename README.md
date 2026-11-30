@@ -3,6 +3,8 @@
 Painel de gestão da plataforma EAD do **Cemaden Educação** (Centro Nacional de Monitoramento e Alertas de Desastres
 Naturais), como plugin local para o Moodle 4.5. Criado especificamente para esse projeto.
 
+![Página Início do CEdu Moodle Analytics](.github/images/inicio.png)
+
 ## O que mostra
 - **Estudantes:** visão geral, primeiro acesso, participação, quem precisa de apoio (com mensagens, anotações e
   acompanhamento) e certificados.
