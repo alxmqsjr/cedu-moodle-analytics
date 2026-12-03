@@ -108,6 +108,38 @@ final class security_test extends \advanced_testcase {
                 }
             }
         }
+
+        // The teaching view, as the teacher with the hostile name, with a hostile message from the student.
+        $sink = $this->redirectMessages();
+        $this->setUser($student);
+        $conv = \core_message\api::create_conversation(
+            \core_message\api::MESSAGE_CONVERSATION_TYPE_INDIVIDUAL,
+            [$student->id, $teacher->id]
+        );
+        \core_message\api::send_message_to_conversation($student->id, $conv->id, self::PAYLOAD, FORMAT_PLAIN);
+        $sink->close();
+        $this->setUser($teacher);
+        \local_ceduanalytics\local\teaching::reset();
+        $this->assertTrue(\local_ceduanalytics\local\teaching::active());
+        $states = ['students' => [[], ['view' => 'students']], 'communication' => [[], ['tab' => 'notes']]];
+        $seen = 0;
+        foreach (array_keys(navigation::pages()) as $pageid) {
+            foreach ($states[$pageid] ?? [[]] as $state) {
+                $_GET = ['p' => $pageid, 'period' => 'all'] + $state + (isset($ids[$pageid]) ? ['id' => $ids[$pageid]] : []);
+                $page = base::create(navigation::page($pageid), filters::from_request());
+                $html = $page->content() . $page->extras_html();
+                $where = 'teaching ' . $pageid . ' ' . json_encode($state);
+                $this->assertStringNotContainsString('<script>xss', $html, $where);
+                $this->assertStringNotContainsString('<img src=x', $html, $where);
+                $this->assertDoesNotMatchRegularExpression('/"\'?><img/', $html, $where);
+                if ($pageid === 'communication' && $state === []) {
+                    // The hostile message and name reach the conversation, escaped.
+                    $this->assertStringContainsString('&lt;script&gt;xss()&lt;/script&gt;', $html, $where);
+                    $seen++;
+                }
+            }
+        }
+        $this->assertSame(1, $seen);
         $_GET = [];
     }
 
@@ -120,13 +152,19 @@ final class security_test extends \advanced_testcase {
         require($CFG->dirroot . '/local/ceduanalytics/db/access.php');
         $this->assertNotEmpty($capabilities);
         foreach ($capabilities as $name => $def) {
+            if ($name === 'local/ceduanalytics:viewteaching') {
+                // The teaching view (own courses and groups) is the only one given to roles: the teacher roles, per course.
+                $this->assertSame(CONTEXT_COURSE, $def['contextlevel'], $name);
+                $this->assertSame(['editingteacher', 'teacher'], array_keys($def['archetypes']), $name);
+                continue;
+            }
             $this->assertEmpty($def['archetypes'] ?? [], $name);
             $this->assertSame(CONTEXT_SYSTEM, $def['contextlevel'], $name);
         }
     }
 
     /**
-     * Teachers, managers of a course and students cannot open the dashboard nor use its search.
+     * Course managers cannot open the dashboard nor use its search; teachers only get the teaching view.
      */
     public function test_access_denied_to_other_users(): void {
         $this->resetAfterTest();
@@ -139,8 +177,15 @@ final class security_test extends \advanced_testcase {
         $system = \context_system::instance();
         foreach ([$teacher, $manager] as $user) {
             $this->setUser($user);
+            \local_ceduanalytics\local\teaching::reset();
             foreach (['view', 'export', 'contactstudents', 'configure'] as $cap) {
                 $this->assertFalse(has_capability('local/ceduanalytics:' . $cap, $system), $cap);
+            }
+            if ($user === $teacher) {
+                // The teacher has the teaching view: the search works, limited to their courses (tested in teaching_test).
+                $this->assertTrue(\local_ceduanalytics\local\teaching::active());
+                \local_ceduanalytics\external\search::execute('ab');
+                continue;
             }
             try {
                 \local_ceduanalytics\external\search::execute('ab');

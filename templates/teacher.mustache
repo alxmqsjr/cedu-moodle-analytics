@@ -20,26 +20,27 @@
     Teacher profile.
 
     Example context (json):
-    {"kpis": [], "name": "Ana", "dualmark": "", "email": "a@example.com", "roles": "Professor", "suspended": false, "lastaccess": "",
-     "profileurl": "#", "backurl": "#", "chart": "", "haschart": false, "chartempty": "",
+    {"kpis": [], "picture": "", "message": null, "manage": null, "name": "Ana", "dualmark": "", "email": "a@example.com", "roles": "Professor", "suspended": false, "lastaccess": "",
+     "chart": "", "haschart": false, "chartempty": "",
      "courses": {"hasrows": false, "id": "courses"}, "contacts": {"hasrows": false, "id": "contacts"},
      "unanswered": {"hasrows": false, "id": "unanswered"}, "grading": {"hasrows": false, "id": "grading"} }
 }}
 <section class="cea-card cea-profile">
     <div class="cea-profile-main">
+        <div class="cea-profile-pic">{{{picture}}}</div>
         <div class="cea-profile-id">
             <h2>{{name}}{{{dualmark}}} {{#suspended}}<span class="cea-badge cea-badge-danger">{{#str}} suspended, core {{/str}}</span>{{/suspended}}</h2>
             <p class="cea-muted"><i class="fa-regular fa-envelope" aria-hidden="true"></i> {{email}} · {{roles}}</p>
             <p class="cea-muted"><i class="fa-regular fa-clock" aria-hidden="true"></i> {{#str}} st_lastaccess, local_ceduanalytics {{/str}}: {{lastaccess}}</p>
-            <div class="cea-profile-links">
-                <a class="btn cea-btn-ghost btn-sm" href="{{backurl}}"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> {{#str}} page_team, local_ceduanalytics {{/str}}</a>
-                <a class="btn cea-btn-ghost btn-sm" href="{{profileurl}}"><i class="fa-regular fa-user" aria-hidden="true"></i> {{#str}} moodleprofile, local_ceduanalytics {{/str}}</a>
-            </div>
         </div>
+        {{> local_ceduanalytics/managebar }}
     </div>
 </section>
 
-{{> local_ceduanalytics/kpis }}
+<div class="cea-profileband">
+    <div class="cea-profileband-data">{{> local_ceduanalytics/kpis }}</div>
+    {{> local_ceduanalytics/messageform }}
+</div>
 
 <div class="cea-grid-main">
     <section class="cea-card">

@@ -21,7 +21,7 @@
 
     Example context (json):
     {"kpis": [], "hascards": true, "nocards": "", "effectdays": 7,
-     "cards": [{"name": "Ana", "dualmark": "", "url": "#", "roles": "Professor", "suspended": false, "courses": "2", "students": "40",
+     "cards": [{"name": "Ana", "dualmark": "", "url": "#", "messageurl": "#", "manageurl": "#", "isadmin": false, "roles": "Professor", "suspended": false, "courses": "2", "students": "40",
                 "messages": "10", "notes": "3", "contacted": "8", "replytime": "2 h", "unanswered": "1", "hasunanswered": true,
                 "grading": "0", "hasgrading": false, "lastaccess": "ontem", "lastcourse": "ontem", "stale": false, "effect": "50%"}],
      "unanswered": {"hasrows": false, "id": "unanswered"}, "grading": {"hasrows": false, "id": "grading"} }
@@ -36,7 +36,7 @@
     {{#hascards}}
     <div class="cea-teamcards">
         {{#cards}}
-            <article class="cea-teamcard{{#stale}} is-stale{{/stale}}">
+            <article class="cea-teamcard{{#stale}} is-stale{{/stale}}{{#isadmin}} is-admin{{/isadmin}}">
                 <header>
                     <h3><a href="{{url}}">{{name}}</a>{{{dualmark}}}</h3>
                     <p class="cea-muted">{{roles}} {{#suspended}}<span class="cea-badge cea-badge-danger">{{#str}} suspended, core {{/str}}</span>{{/suspended}}</p>
@@ -57,6 +57,10 @@
                     {{#str}} team_lastcourse, local_ceduanalytics, {{lastcourse}} {{/str}}
                     {{#stale}}<span class="cea-badge cea-level-medium">{{#str}} team_stale, local_ceduanalytics {{/str}}</span>{{/stale}}
                 </footer>
+                <div class="cea-teamcard-actions">
+                    <a class="btn cea-btn-ghost btn-sm" href="{{messageurl}}"><i class="fa-regular fa-paper-plane" aria-hidden="true"></i> {{#str}} msg_title, local_ceduanalytics {{/str}}</a>
+                    <a class="btn cea-btn-ghost btn-sm" href="{{manageurl}}"><i class="fa-solid fa-user-gear" aria-hidden="true"></i> {{#str}} mg_manage, local_ceduanalytics {{/str}}</a>
+                </div>
             </article>
         {{/cards}}
     </div>

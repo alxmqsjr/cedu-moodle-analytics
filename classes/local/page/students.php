@@ -21,6 +21,8 @@ use local_ceduanalytics\local\fmt;
 use local_ceduanalytics\local\indicators;
 use local_ceduanalytics\local\scope;
 use local_ceduanalytics\local\snapshot;
+use local_ceduanalytics\local\support as queue;
+use local_ceduanalytics\local\teaching;
 
 /**
  * Students overview: who they are, how many, and how they are doing.
@@ -36,6 +38,8 @@ class students extends base {
     protected $situation;
     /** @var string students|enrolments */
     protected $view;
+    /** @var \stdClass[]|null Enrolment rows in scope, read once per request. */
+    protected $rows = null;
 
     /**
      * Constructor.
@@ -47,7 +51,9 @@ class students extends base {
         parent::__construct($def, $filters);
         $situation = optional_param('situation', '', PARAM_ALPHA);
         $this->situation = in_array($situation, snapshot::SITUATIONS) ? $situation : '';
-        $this->view = optional_param('view', 'students', PARAM_ALPHA) === 'enrolments' ? 'enrolments' : 'students';
+        // The teaching view opens on the enrolments (one row per student and course).
+        $default = teaching::active() ? 'enrolments' : 'students';
+        $this->view = optional_param('view', $default, PARAM_ALPHA) === 'enrolments' ? 'enrolments' : 'students';
     }
 
     /**
@@ -61,6 +67,161 @@ class students extends base {
             $p['situation'] = $this->situation;
         }
         return $p;
+    }
+
+    /**
+     * Whether the page offers the bulk message or note (teaching view, one row per enrolment).
+     *
+     * @return bool
+     */
+    protected function canbulk(): bool {
+        return teaching::active() && $this->view === 'enrolments';
+    }
+
+    /**
+     * Bulk request from the form: only enrolments listed for the teacher; each one checked as Moodle checks it
+     * (messaging privacy for messages, moodle/notes:manage in the course for notes).
+     *
+     * @return array [selection, keys, act, text, notestate, refused names]
+     */
+    protected function bulk_request(): array {
+        global $CFG, $USER;
+        $act = optional_param('act', 'message', PARAM_ALPHA) === 'note' ? 'note' : 'message';
+        $text = trim(optional_param('text', '', PARAM_TEXT));
+        $state = optional_param('notestate', 'public', PARAM_ALPHA) === 'draft' ? 'draft' : 'public';
+        $listed = [];
+        foreach ($this->rows() as $r) {
+            $listed[$r->userid . '_' . $r->courseid] = true;
+        }
+        $keys = array_values(array_filter(
+            array_unique(optional_param_array('sel', [], PARAM_ALPHANUMEXT)),
+            fn($k) => isset($listed[$k])
+        ));
+        $selection = [];
+        $okkeys = [];
+        $refused = [];
+        foreach (queue::parse_selection($keys) as $item) {
+            $allowed = $act === 'note'
+                ? !empty($CFG->enablenotes) && has_capability('moodle/notes:manage', \context_course::instance($item['courseid']))
+                : \core_message\api::can_send_message($item['userid'], (int)$USER->id);
+            if ($allowed) {
+                $selection[] = $item;
+                $okkeys[] = $item['userid'] . '_' . $item['courseid'];
+            } else {
+                $user = \core_user::get_user($item['userid']);
+                $refused[$item['userid']] = $user ? fullname($user) : (string)$item['userid'];
+            }
+        }
+        return [$selection, $okkeys, $act, $text, $state, array_values($refused)];
+    }
+
+    /**
+     * Send the confirmed bulk message or note (mode=confirm).
+     */
+    public function process_actions(): void {
+        if (!$this->canbulk() || optional_param('mode', '', PARAM_ALPHA) !== 'confirm' || !confirm_sesskey()) {
+            return;
+        }
+        [$selection, , $act, $text, $state, $refused] = $this->bulk_request();
+        $back = $this->url();
+        $warn = \core\output\notification::NOTIFY_WARNING;
+        if ($text === '') {
+            redirect($back, get_string('sup_notext', 'local_ceduanalytics'), null, $warn);
+        }
+        if (!$selection && !$refused) {
+            redirect($back, get_string('st_bulk_noselection', 'local_ceduanalytics'), null, $warn);
+        }
+        $r = ['sent' => 0, 'failed' => []];
+        if ($selection) {
+            $r = $act === 'note' ? queue::add_notes($selection, $text, $state) : queue::send_messages($selection, $text);
+            snapshot::update_counters();
+        }
+        $msg = get_string($act === 'note' ? 'sup_notes_done' : 'sup_messages_done', 'local_ceduanalytics', $r['sent']);
+        $failed = array_unique(array_merge($refused, $r['failed']));
+        if ($failed) {
+            $msg .= ' ' . get_string('st_bulk_refused', 'local_ceduanalytics', implode(', ', $failed));
+        }
+        redirect($back, $msg, null, $failed ? $warn : \core\output\notification::NOTIFY_SUCCESS);
+    }
+
+    /**
+     * Preview of the bulk message or note (POST mode=preview).
+     *
+     * @return string HTML ('' when not previewing)
+     */
+    protected function preview(): string {
+        if (!$this->canbulk() || optional_param('mode', '', PARAM_ALPHA) !== 'preview' || !confirm_sesskey()) {
+            return '';
+        }
+        $s = fn($k, $a = null) => get_string($k, 'local_ceduanalytics', $a);
+        [$selection, $keys, $act, $text, $notestate, $refused] = $this->bulk_request();
+        $refusedtext = $refused ? $s('st_bulk_refused', implode(', ', $refused)) : '';
+        if (!$selection || $text === '') {
+            $why = $text === '' ? $s('sup_notext') : ($refused ? $refusedtext : $s('st_bulk_noselection'));
+            return $this->empty_state('fa-circle-exclamation', $s('sup_preview'), $why);
+        }
+        $groups = queue::by_student($selection);
+        $samples = [];
+        foreach (array_slice($groups, 0, 3, true) as $g) {
+            $samples[] = ['name' => fullname($g['user']),
+                'text' => queue::fill($text, $g['user'], $act === 'note' ? [reset($g['courses'])] : $g['courses'], $g['end'])];
+        }
+        $recipients = [];
+        foreach ($groups as $g) {
+            $recipients[] = fullname($g['user']) . ' (' . implode(', ', array_map(
+                fn($c) => fmt::text($c->fullname),
+                $g['courses']
+            )) . ')';
+        }
+        $hidden = [];
+        foreach ($keys as $k) {
+            $hidden[] = ['name' => 'sel[]', 'value' => $k];
+        }
+        $fields = ['act' => $act, 'text' => $text, 'notestate' => $notestate, 'mode' => 'confirm', 'sesskey' => sesskey()];
+        foreach ($fields as $n => $v) {
+            $hidden[] = ['name' => $n, 'value' => $v];
+        }
+        $count = $act === 'note' ? count($selection) : count($groups);
+        return $this->render('support_preview', [
+            'title' => $s(
+                $act === 'note' ? 'sup_preview_note' : 'sup_preview_message',
+                ['n' => fmt::int($count), 'students' => fmt::int(count($groups))]
+            ),
+            'isnote' => $act === 'note',
+            'notestate' => $s('sup_notestate_' . $notestate),
+            'samples' => $samples,
+            'recipients' => implode('; ', $recipients),
+            'refused' => $refusedtext,
+            'hidden' => $hidden,
+            'formaction' => $this->url()->out(false),
+            'cancelurl' => $this->url()->out(false),
+        ]);
+    }
+
+    /**
+     * Template context of the bulk form.
+     *
+     * @return array
+     */
+    protected function bulk_context(): array {
+        $s = fn($k, $a = null) => get_string($k, 'local_ceduanalytics', $a);
+        $default = ['inactive' => 'inactive', 'attention' => 'belowpace', 'notstarted' => 'neveraccessed'][$this->situation]
+            ?? 'free';
+        $templates = [];
+        foreach (queue::TEMPLATES as $t) {
+            $templates[] = ['id' => $t, 'label' => $s('tpl_' . $t), 'text' => $s('tpl_' . $t . '_text'),
+                'selected' => $t === $default];
+        }
+        return [
+            'preview' => $this->preview(),
+            'formaction' => $this->url()->out(false),
+            'sesskey' => sesskey(),
+            'templates' => $templates,
+            'placeholders' => array_map(
+                fn($p) => ['code' => '{' . $p . '}', 'text' => $s('sup_ph_' . $p)],
+                ['firstname', 'fullname', 'course', 'courseurl', 'enddate', 'sender']
+            ),
+        ];
     }
 
     /**
@@ -81,9 +242,13 @@ class students extends base {
      * @return \stdClass[]
      */
     protected function rows(): array {
+        if ($this->rows !== null) {
+            return $this->rows;
+        }
         $scope = new scope($this->filters);
-        return $scope->enrolments('e.*, c.fullname AS coursename, c.enddate AS courseend, u.firstname, u.lastname,
+        return $this->rows = $scope->enrolments('e.*, c.fullname AS coursename, c.enddate AS courseend, u.firstname, u.lastname,
             u.firstnamephonetic, u.lastnamephonetic, u.middlename, u.alternatename, u.email, u.lastaccess AS sitelastaccess,
+            u.picture, u.imagealt,
             ua.uf, ua.ufsource, ua.segment, ua.institution, ua.city', '', [], 'u.firstname, u.lastname, c.fullname');
     }
 
@@ -117,6 +282,8 @@ class students extends base {
             'urlenrolments' => $this->url(['view' => 'enrolments'])->out(false),
             'table' => $ds->export_for_template(),
             'situationhelp' => $this->situation ? get_string('situation_' . $this->situation . '_help', 'local_ceduanalytics') : '',
+            'canbulk' => $this->canbulk(),
+            'bulk' => $this->canbulk() ? $this->bulk_context() : null,
         ]);
     }
 
@@ -144,17 +311,32 @@ class students extends base {
         }
 
         if ($id === 'enrolments') {
-            $ds = new dataset('enrolments', $s('students_view_enrolments'), [
+            global $OUTPUT;
+            $teaching = teaching::active();
+            $bulk = $this->canbulk();
+            $ds = new dataset('enrolments', $s('students_view_enrolments'), ($bulk ? ['select' => $s('select')] : []) + [
                 'student' => $s('col_student'), 'email' => $s('col_email'), 'course' => $s('col_course'),
+                'uf' => $s('col_uf'), 'segment' => $s('col_segment'), 'institution' => $s('col_institution'),
                 'situation' => $s('col_situation'), 'progress' => $s('col_progress'), 'activities' => $s('col_activities'),
                 'grade' => $s('col_grade'), 'enrolled' => $s('col_enrolled_on'), 'firstaccess' => $s('col_firstaccess'),
                 'lastaccess' => $s('col_lastaccess'), 'certified' => $s('col_certified_on'), 'end' => $s('col_enrolend'),
             ], ['progress', 'activities', 'grade']);
+            if ($bulk) {
+                $ds->screenonly = ['select'];
+            }
+            if ($teaching) {
+                $ds->exportonly = ['segment', 'institution'];
+            } else {
+                unset($ds->columns['uf'], $ds->columns['segment'], $ds->columns['institution']);
+            }
             foreach ($rows as $r) {
                 $name = fullname($r);
                 $course = fmt::text($r->coursename);
-                $ds->add([
+                $r->id = $r->userid;
+                $row = [
                     'student' => $name, 'email' => $r->email, 'course' => $course,
+                    'uf' => (string)$r->uf, 'segment' => $r->segment ? $s('segment_' . $r->segment) : '',
+                    'institution' => (string)$r->institution,
                     'situation' => $s('situation_' . $r->situation),
                     'progress' => fmt::percent($r->progress),
                     'activities' => $r->cmdone . '/' . $r->cmtotal,
@@ -165,7 +347,9 @@ class students extends base {
                     'certified' => fmt::date((int)$r->timecertified),
                     'end' => $r->timeend ? fmt::date((int)$r->timeend) : $s('noenddate'),
                     '_html' => [
-                        'student' => indicators::student_link($r->userid, $name),
+                        'student' => ($teaching ? $OUTPUT->user_picture($r, ['size' => 30, 'link' => false,
+                            'class' => 'cea-avatar-sm']) . ' ' : '') . indicators::student_link($r->userid, $name),
+                        'uf' => indicators::uf_html($r->uf, $r->ufsource),
                         'course' => \local_ceduanalytics\local\coursestats::link(
                             (int)$r->courseid,
                             $course,
@@ -179,7 +363,14 @@ class students extends base {
                             ['title' => fmt::ago((int)$r->lastaccess)]
                         ),
                     ],
-                ]);
+                ];
+                if ($bulk) {
+                    $row['select'] = '';
+                    $row['_html']['select'] = \html_writer::empty_tag('input', ['type' => 'checkbox', 'name' => 'sel[]',
+                        'value' => $r->userid . '_' . $r->courseid, 'form' => 'cea-bulk-form', 'class' => 'cea-sel',
+                        'data-region' => 'cea-sel', 'aria-label' => $s('select_student', $name . ' — ' . $course)]);
+                }
+                $ds->add($row);
             }
             $ds->emptytext = $s('empty_students');
             return $ds;

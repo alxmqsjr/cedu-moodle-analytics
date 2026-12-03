@@ -1,0 +1,67 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_ceduanalytics/my
+
+    Teaching view, Home: pending work with links, summary of the teacher's courses and their own pace.
+
+    Example context (json):
+    {"haspending": true, "nopending": "",
+     "pending": [{"icon": "fa-pen-to-square", "level": "warn", "count": "4", "text": "Envios aguardando avaliação",
+                  "url": "#", "action": "Avaliar"}],
+     "kpis": [], "kpisclass": "cea-kpis-my",
+     "pace": [{"label": "Dias com acesso", "value": "12", "note": "Últimos 30 dias"}], "pacedays": 90}
+}}
+<section class="cea-card cea-mypending">
+    <header class="cea-card-head">
+        <h2>{{#str}} my_pending, local_ceduanalytics {{/str}}</h2>
+        <p>{{#str}} my_pending_help, local_ceduanalytics {{/str}}</p>
+    </header>
+    {{#haspending}}
+        <ul class="cea-pendinglist">
+            {{#pending}}
+                <li class="cea-pending cea-att-{{level}}">
+                    <i class="fa-solid {{icon}}" aria-hidden="true"></i>
+                    <span class="cea-pending-count">{{count}}</span>
+                    <span class="cea-pending-text">{{text}}</span>
+                    <a class="btn cea-btn-ghost btn-sm" href="{{url}}">{{action}}</a>
+                </li>
+            {{/pending}}
+        </ul>
+    {{/haspending}}
+    {{^haspending}}{{{nopending}}}{{/haspending}}
+</section>
+
+<section class="cea-kpiblock">
+    <h2 class="cea-kpiblock-title">{{#str}} my_summary, local_ceduanalytics {{/str}}</h2>
+    {{> local_ceduanalytics/kpis }}
+</section>
+
+<section class="cea-card cea-pace">
+    <header class="cea-card-head">
+        <h2>{{#str}} my_pace, local_ceduanalytics {{/str}}</h2>
+        <p>{{#str}} my_pace_help, local_ceduanalytics {{/str}}</p>
+    </header>
+    <dl class="cea-pace-list">
+        {{#pace}}
+            <div class="cea-pace-item">
+                <dt>{{label}}</dt>
+                <dd><strong>{{value}}</strong> <span>{{note}}</span></dd>
+            </div>
+        {{/pace}}
+    </dl>
+</section>

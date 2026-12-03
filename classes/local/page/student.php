@@ -20,6 +20,8 @@ use local_ceduanalytics\local\charts;
 use local_ceduanalytics\local\dataset;
 use local_ceduanalytics\local\fmt;
 use local_ceduanalytics\local\indicators;
+use local_ceduanalytics\local\teaching;
+use local_ceduanalytics\local\useractions;
 
 /**
  * Student profile (detail page): who the student is, every enrolment and the activity over time.
@@ -42,6 +44,34 @@ class student extends base {
         global $DB;
         parent::__construct($def, $filters);
         $this->user = $DB->get_record('user', ['id' => required_param('id', PARAM_INT), 'deleted' => 0], '*', MUST_EXIST);
+        // Teaching view: only students of the teacher's courses and groups.
+        if (teaching::active() && !teaching::sees_student((int)$this->user->id)) {
+            throw new \moodle_exception('nopermissions', 'error', '', get_string('page_student', 'local_ceduanalytics'));
+        }
+    }
+
+    /**
+     * Teaching view: SQL that keeps the enrolments (alias e) of the teacher's courses and groups.
+     *
+     * @return array [' AND ...', params] or ['', []]
+     */
+    protected function enrol_restriction(): array {
+        [$sql, $params] = teaching::restrict_sql('e.courseid', 'e.userid');
+        return [$sql === '' ? '' : ' AND ' . $sql, $params];
+    }
+
+    /**
+     * Teaching view: SQL that keeps the activity (table daily) of the teacher's courses.
+     *
+     * @return array [' AND courseid ...', params] or ['', []]
+     */
+    protected function daily_restriction(): array {
+        global $DB;
+        if (!teaching::active()) {
+            return ['', []];
+        }
+        [$insql, $params] = $DB->get_in_or_equal(teaching::course_ids());
+        return [" AND courseid $insql", $params];
     }
 
     /**
@@ -60,6 +90,13 @@ class student extends base {
      */
     public function title(): string {
         return fullname($this->user);
+    }
+
+    /**
+     * Private message to the student (before any output; redirects).
+     */
+    public function process_actions(): void {
+        useractions::process($this->user, $this->url(), $this->link('students'), ['message']);
     }
 
     /**
@@ -83,28 +120,34 @@ class student extends base {
         $attr = $DB->get_record('local_ceduanalytics_userattr', ['userid' => $u->id]);
         $s = fn($k, $a = null) => get_string($k, 'local_ceduanalytics', $a);
 
-        // All custom profile fields (admin-only page: show everything the profile has).
+        // All custom profile fields (whole-platform view: show everything the profile has; not in the teaching view).
+        $teaching = teaching::active();
         $profilefields = [];
-        foreach (profile_get_user_fields_with_data($u->id) as $field) {
+        foreach ($teaching ? [] : profile_get_user_fields_with_data($u->id) as $field) {
             $value = $field->display_data();
             $profilefields[] = ['label' => fmt::text($field->field->name),
                 'value' => trim(strip_tags((string)$value)) !== '' ? $value : '—'];
         }
 
+        [$esql, $eparams] = $this->enrol_restriction();
+        [$dsql, $dparams] = $this->daily_restriction();
         $enrolments = $DB->get_records_sql("SELECT e.*, c.fullname, l.name AS linename, lc.edition
                 FROM {local_ceduanalytics_enrolstate} e
                 JOIN {course} c ON c.id = e.courseid
            LEFT JOIN {local_ceduanalytics_linecourse} lc ON lc.courseid = c.id
            LEFT JOIN {local_ceduanalytics_courseline} l ON l.id = lc.lineid
-               WHERE e.userid = ? ORDER BY e.timeenrolled DESC", [$u->id]);
+               WHERE e.userid = :uid $esql ORDER BY e.timeenrolled DESC", ['uid' => $u->id] + $eparams);
         $totals = $DB->get_record_sql('SELECT SUM(activesecs) AS secs, COUNT(DISTINCT day) AS days, SUM(events) AS events,
                 SUM(wsevents) AS ws, SUM(logins) AS logins
-                FROM {local_ceduanalytics_daily} WHERE userid = ?', [$u->id]);
+                FROM {local_ceduanalytics_daily} WHERE userid = ?' . $dsql, array_merge([$u->id], $dparams));
         $certs = count(array_filter($enrolments, fn($e) => $e->timecertified > 0));
         $studentenrol = count(array_filter($enrolments, fn($e) => $e->isstudent));
 
         // Monthly activity (whole history).
-        $first = (int)$DB->get_field_sql('SELECT MIN(day) FROM {local_ceduanalytics_daily} WHERE userid = ?', [$u->id]);
+        $first = (int)$DB->get_field_sql(
+            'SELECT MIN(day) FROM {local_ceduanalytics_daily} WHERE userid = ?' . $dsql,
+            array_merge([$u->id], $dparams)
+        );
         $chart = '';
         if ($first) {
             $buckets = charts::buckets($first, time(), 'month');
@@ -113,7 +156,7 @@ class student extends base {
             $days = array_fill_keys($starts, 0);
             foreach (
                 $DB->get_records_sql('SELECT day, SUM(activesecs) AS secs FROM {local_ceduanalytics_daily}
-                    WHERE userid = ? GROUP BY day', [$u->id]) as $r
+                    WHERE userid = ?' . $dsql . ' GROUP BY day', array_merge([$u->id], $dparams)) as $r
             ) {
                 $b = charts::bucket_of((int)$r->day, $starts);
                 if ($b !== null) {
@@ -127,17 +170,22 @@ class student extends base {
             ], false, false, [charts::GREEN, charts::ORANGE]);
         }
 
-        // Contacts from the team (metadata only: counts and dates, never the content).
-        $notes = $DB->get_record_sql("SELECT COUNT(1) AS n, MAX(created) AS last FROM {post}
+        // Contacts from the team (metadata only: counts and dates, never the content). The teaching view only shows the
+        // contacts between the teacher and the student.
+        if ($teaching) {
+            [$notes, $messages, $sent] = $this->teaching_contacts();
+        } else {
+            $notes = $DB->get_record_sql("SELECT COUNT(1) AS n, MAX(created) AS last FROM {post}
                 WHERE module = 'notes' AND userid = ?", [$u->id]);
-        $messages = $DB->get_record_sql("SELECT COUNT(1) AS n, MAX(m.timecreated) AS last
+            $messages = $DB->get_record_sql("SELECT COUNT(1) AS n, MAX(m.timecreated) AS last
                 FROM {messages} m
                 JOIN {message_conversation_members} mcm ON mcm.conversationid = m.conversationid AND mcm.userid = :uid
                WHERE m.useridfrom <> :uid2", ['uid' => $u->id, 'uid2' => $u->id]);
-        $sent = $DB->get_record_sql(
-            'SELECT COUNT(1) AS n, MAX(timecreated) AS last FROM {messages} WHERE useridfrom = ?',
-            [$u->id]
-        );
+            $sent = $DB->get_record_sql(
+                'SELECT COUNT(1) AS n, MAX(timecreated) AS last FROM {messages} WHERE useridfrom = ?',
+                [$u->id]
+            );
+        }
 
         $ufsource = $attr && $attr->ufsource ? $s('ufsource_' . $attr->ufsource) : $s('ufsource_none');
         return $this->render('student', [
@@ -177,11 +225,13 @@ class student extends base {
             'haschart' => $chart !== '',
             'chartempty' => $this->empty_state('fa-chart-column', $s('empty_activity_title'), $s('st_noactivity')),
             'table' => $this->get_dataset('enrolments')->export_for_template(),
-            'links' => [
+            'message' => useractions::message_form($u, $this->url()),
+            'showprofilefields' => !$teaching,
+            'contactslabel' => $s($teaching ? 'st_contacts_mine' : 'st_contacts'),
+            'contactshelp' => $s($teaching ? 'st_contacts_mine_help' : 'st_contacts_help'),
+            'links' => $teaching ? $this->teaching_links($enrolments) : [
                 ['label' => $s('st_link_profile'), 'icon' => 'fa-user',
                     'url' => (new \moodle_url('/user/profile.php', ['id' => $u->id]))->out(false)],
-                ['label' => $s('st_link_message'), 'icon' => 'fa-comment',
-                    'url' => (new \moodle_url('/message/index.php', ['id' => $u->id]))->out(false)],
                 ['label' => $s('st_link_notes'), 'icon' => 'fa-note-sticky',
                     'url' => (new \moodle_url('/notes/index.php', ['userid' => $u->id]))->out(false)],
                 ['label' => $s('st_link_log'), 'icon' => 'fa-clock-rotate-left',
@@ -191,6 +241,50 @@ class student extends base {
                     'url' => (new \moodle_url('/user/editadvanced.php', ['id' => $u->id]))->out(false)],
             ],
         ]);
+    }
+
+    /**
+     * Teaching view: contacts between the teacher and the student (metadata only).
+     *
+     * @return \stdClass[] [notes written by the teacher, messages received from the student, messages sent to the student]
+     */
+    protected function teaching_contacts(): array {
+        global $DB, $USER;
+        $uid = (int)$this->user->id;
+        $notes = $DB->get_record_sql("SELECT COUNT(1) AS n, MAX(created) AS last FROM {post}
+                WHERE module = 'notes' AND userid = :uid AND usermodified = :me", ['uid' => $uid, 'me' => $USER->id]);
+        $conv = (int)\core_message\api::get_conversation_between_users([$USER->id, $uid]);
+        $count = fn(int $from) => $DB->get_record_sql('SELECT COUNT(1) AS n, MAX(timecreated) AS last FROM {messages}
+                WHERE conversationid = :conv AND useridfrom = :from', ['conv' => $conv, 'from' => $from]);
+        return [$notes, $count($uid), $count((int)$USER->id)];
+    }
+
+    /**
+     * Teaching view: links to the Moodle pages the teacher uses for this student, in their first course.
+     *
+     * @param \stdClass[] $enrolments
+     * @return array[]
+     */
+    protected function teaching_links(array $enrolments): array {
+        $s = fn($k) => get_string($k, 'local_ceduanalytics');
+        $first = reset($enrolments);
+        if (!$first) {
+            return [];
+        }
+        $cid = (int)$first->courseid;
+        $context = \context_course::instance($cid);
+        $links = [['label' => $s('st_link_profile'), 'icon' => 'fa-user',
+            'url' => (new \moodle_url('/user/view.php', ['id' => $this->user->id, 'course' => $cid]))->out(false)]];
+        if (has_capability('moodle/notes:view', $context)) {
+            $links[] = ['label' => $s('st_link_notes'), 'icon' => 'fa-note-sticky',
+                'url' => (new \moodle_url('/notes/index.php', ['userid' => $this->user->id, 'course' => $cid]))->out(false)];
+        }
+        if (has_capability('report/outline:view', $context)) {
+            $links[] = ['label' => $s('st_link_outline'), 'icon' => 'fa-list-check',
+                'url' => (new \moodle_url('/report/outline/user.php', ['id' => $this->user->id, 'course' => $cid,
+                    'mode' => 'outline']))->out(false)];
+        }
+        return $links;
     }
 
     /**
@@ -211,17 +305,18 @@ class student extends base {
             'enrolled' => $s('col_enrolled_on'), 'firstaccess' => $s('col_firstaccess'), 'lastaccess' => $s('col_lastaccess'),
             'certified' => $s('col_certified_on'), 'methods' => $s('col_methods'),
         ], ['progress', 'activities', 'grade']);
+        [$esql, $eparams] = $this->enrol_restriction();
         $rows = $DB->get_records_sql("SELECT e.*, c.fullname, l.name AS linename, lc.edition
                 FROM {local_ceduanalytics_enrolstate} e
                 JOIN {course} c ON c.id = e.courseid
            LEFT JOIN {local_ceduanalytics_linecourse} lc ON lc.courseid = c.id
            LEFT JOIN {local_ceduanalytics_courseline} l ON l.id = lc.lineid
-               WHERE e.userid = ? ORDER BY e.timeenrolled DESC", [$this->user->id]);
+               WHERE e.userid = :uid $esql ORDER BY e.timeenrolled DESC", ['uid' => $this->user->id] + $eparams);
         foreach ($rows as $r) {
             $course = fmt::text($r->fullname);
             $line = $r->linename ? fmt::text($r->linename) . ($r->edition ? ' · ' . $r->edition : '') : '';
             $ds->add([
-                'course' => $course, 'line' => $line, 'roles' => $r->roles,
+                'course' => $course, 'line' => $line, 'roles' => \local_ceduanalytics\local\names::roles($r->roles),
                 'situation' => $r->isstudent ? $s('situation_' . $r->situation) : '',
                 'progress' => fmt::percent($r->progress), 'activities' => $r->cmdone . '/' . $r->cmtotal,
                 'grade' => $r->gradepct === null ? '—' : fmt::percent($r->gradepct),

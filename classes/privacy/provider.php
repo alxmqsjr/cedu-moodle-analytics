@@ -83,6 +83,7 @@ class provider implements
         $collection->add_subsystem_link('core_message', [], 'privacy:metadata:core_message');
         $collection->add_subsystem_link('core_notes', [], 'privacy:metadata:core_notes');
         $collection->add_user_preference('local_ceduanalytics_menu', 'privacy:metadata:preference:menu');
+        $collection->add_user_preference('local_ceduanalytics_mode', 'privacy:metadata:preference:mode');
         return $collection;
     }
 
@@ -181,14 +182,16 @@ class provider implements
      * @param int $userid
      */
     public static function export_user_preferences(int $userid) {
-        $value = get_user_preferences('local_ceduanalytics_menu', null, $userid);
-        if ($value !== null) {
-            writer::export_user_preference(
-                'local_ceduanalytics',
-                'local_ceduanalytics_menu',
-                $value,
-                get_string('privacy:metadata:preference:menu', 'local_ceduanalytics')
-            );
+        foreach (['local_ceduanalytics_menu' => 'menu', 'local_ceduanalytics_mode' => 'mode'] as $name => $key) {
+            $value = get_user_preferences($name, null, $userid);
+            if ($value !== null) {
+                writer::export_user_preference(
+                    'local_ceduanalytics',
+                    $name,
+                    $value,
+                    get_string('privacy:metadata:preference:' . $key, 'local_ceduanalytics')
+                );
+            }
         }
     }
 

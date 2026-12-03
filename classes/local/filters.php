@@ -238,7 +238,12 @@ class filters {
         }
         if (in_array('course', $enabled)) {
             $options = [$opt(0, get_string('all_male', 'local_ceduanalytics'), $this->course)];
+            // In the teaching view, only the teacher's courses.
+            $mine = teaching::active() ? array_flip(teaching::course_ids()) : null;
             foreach (courses::get_all() as $c) {
+                if ($mine !== null && !isset($mine[(int)$c->id])) {
+                    continue;
+                }
                 $label = fmt::text($c->fullname) . ' — ' . get_string('coursetype_' . $c->type, 'local_ceduanalytics');
                 $options[] = $opt($c->id, $label, $this->course);
             }

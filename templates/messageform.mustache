@@ -1,0 +1,48 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_ceduanalytics/messageform
+
+    Private message to the user of a profile page (Message API), with the result of the last sending.
+
+    Example context (json):
+    {"message": {"anchor": "cea-message", "action": "#", "sesskey": "x", "recipient": "Ana", "canmessage": true,
+     "messengerurl": "#", "hasstatus": true, "statuslevel": "success", "statustext": "Mensagem enviada."} }
+}}
+{{#message}}
+<section class="cea-card cea-msgform" id="{{anchor}}" tabindex="-1">
+    <header class="cea-card-head">
+        <h2><i class="fa-regular fa-paper-plane" aria-hidden="true"></i> {{#str}} msg_title, local_ceduanalytics {{/str}}</h2>
+        <p>{{#str}} msg_help, local_ceduanalytics, {{recipient}} {{/str}}</p>
+    </header>
+    {{#hasstatus}}<div class="alert alert-{{statuslevel}} cea-msgform-status" role="status">{{statustext}}</div>{{/hasstatus}}
+    {{#canmessage}}
+    <form method="post" action="{{action}}" class="cea-msgform-form">
+        <input type="hidden" name="sesskey" value="{{sesskey}}">
+        <input type="hidden" name="ceauseraction" value="message">
+        <label class="sr-only" for="cea-msgtext">{{#str}} msg_label, local_ceduanalytics {{/str}}</label>
+        <textarea id="cea-msgtext" name="text" class="form-control" required
+                  placeholder="{{#str}} msg_placeholder, local_ceduanalytics {{/str}}"></textarea>
+        <div class="cea-msgform-foot">
+            <a class="cea-muted" href="{{messengerurl}}"><i class="fa-regular fa-comments" aria-hidden="true"></i> {{#str}} msg_openmessenger, local_ceduanalytics {{/str}}</a>
+            <button type="submit" class="btn btn-primary"><i class="fa-solid fa-paper-plane" aria-hidden="true"></i> {{#str}} msg_send, local_ceduanalytics {{/str}}</button>
+        </div>
+    </form>
+    {{/canmessage}}
+    {{^canmessage}}<p class="cea-muted">{{#str}} msg_unavailable, local_ceduanalytics {{/str}}</p>{{/canmessage}}
+</section>
+{{/message}}

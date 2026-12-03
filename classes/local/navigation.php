@@ -43,6 +43,9 @@ class navigation {
      * @return array id => definition
      */
     public static function pages(): array {
+        if (teaching::active()) {
+            return self::teaching_pages();
+        }
         $period = ['period'];
         $all = ['period', 'category', 'line', 'course', 'uf', 'segment'];
         return [
@@ -99,7 +102,50 @@ class navigation {
     }
 
     /**
-     * Definition of one page (falls back to the default page).
+     * Pages of the teaching view: the teacher's own courses, students, agenda and communication.
+     *
+     * @return array id => definition
+     */
+    public static function teaching_pages(): array {
+        $g = 'teaching';
+        return [
+            'my' => ['group' => $g, 'icon' => 'fa-house', 'phase' => 17, 'filters' => ['period', 'course'],
+                'class' => page\my::class],
+            'agenda' => ['group' => $g, 'icon' => 'fa-calendar-days', 'phase' => 17, 'filters' => ['course'],
+                'class' => page\agenda::class],
+            'mycourses' => ['group' => $g, 'icon' => 'fa-book-open', 'phase' => 17, 'filters' => ['period'],
+                'class' => page\mycourses::class],
+            'course' => ['group' => $g, 'icon' => 'fa-book-open', 'phase' => 17, 'filters' => ['period', 'uf', 'segment'],
+                'class' => page\course::class, 'hidden' => true, 'parent' => 'mycourses'],
+            'students' => ['group' => $g, 'icon' => 'fa-users', 'phase' => 17, 'filters' => ['period', 'course', 'uf', 'segment'],
+                'class' => page\students::class, 'string' => 'page_mystudents'],
+            'student' => ['group' => $g, 'icon' => 'fa-user', 'phase' => 17, 'filters' => [],
+                'class' => page\student::class, 'hidden' => true, 'parent' => 'students'],
+            'communication' => ['group' => $g, 'icon' => 'fa-comments', 'phase' => 17, 'filters' => [],
+                'counter' => 'unread', 'class' => page\communication::class],
+        ];
+    }
+
+    /**
+     * Default page of the current view.
+     *
+     * @return string
+     */
+    public static function default_id(): string {
+        return teaching::active() ? 'my' : self::DEFAULT;
+    }
+
+    /**
+     * Menu groups of the current view.
+     *
+     * @return string[]
+     */
+    public static function groups(): array {
+        return teaching::active() ? ['teaching'] : self::GROUPS;
+    }
+
+    /**
+     * Definition of one page (falls back to the default page of the current view).
      *
      * @param string $id
      * @return array definition with 'id'
@@ -107,7 +153,7 @@ class navigation {
     public static function page(string $id): array {
         $pages = self::pages();
         if (!isset($pages[$id])) {
-            $id = self::DEFAULT;
+            $id = self::default_id();
         }
         return ['id' => $id] + $pages[$id];
     }
@@ -137,11 +183,12 @@ class navigation {
         // the whole menu fits on the screen; a list in the old format (closed groups) also falls back to this default.
         $saved = json_decode((string)get_user_preferences('local_ceduanalytics_menu', ''), true);
         $open = is_array($saved) && isset($saved['open']) && is_array($saved['open']) ? $saved['open'] : self::DEFAULT_OPEN;
-        $counters = snapshot::counters();
+        $teaching = teaching::active();
+        $counters = $teaching ? ['unread' => \core_message\api::count_unread_conversations()] : snapshot::counters();
         $groups = [];
-        foreach (self::GROUPS as $g) {
+        foreach (self::groups() as $g) {
             $groups[$g] = ['id' => $g, 'label' => get_string('group_' . $g, 'local_ceduanalytics'), 'items' => [],
-                'hasactive' => false, 'single' => $g === 'start'];
+                'hasactive' => false, 'single' => $g === 'start' || $g === 'teaching'];
         }
         $pages = self::pages();
         foreach ($pages as $id => $def) {
@@ -152,7 +199,7 @@ class navigation {
             $active = $id === $current || ($def['parent'] ?? null) === null && $id === ($pages[$current]['parent'] ?? null);
             $groups[$def['group']]['items'][] = [
                 'id' => $id,
-                'label' => get_string('page_' . $id, 'local_ceduanalytics'),
+                'label' => get_string($def['string'] ?? 'page_' . $id, 'local_ceduanalytics'),
                 'icon' => $def['icon'],
                 'url' => self::url($id, $filterparams)->out(false),
                 'active' => $active,

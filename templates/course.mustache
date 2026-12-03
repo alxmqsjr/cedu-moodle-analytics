@@ -21,7 +21,7 @@
 
     Example context (json):
     {"fullname": "Curso", "shortname": "C", "category": "Cat", "typebadge": "", "statusbadge": "", "healthbadge": "",
-     "reasons": ["ok"], "line": "Linha", "start": "", "end": "", "visible": true, "nocriteria": true, "links": [], "kpis": [],
+     "reasons": ["ok"], "line": "Linha", "start": "", "end": "", "visible": true, "nocriteria": true, "links": [], "kpis": [], "teaching": null,
      "funnel": {"hasdata": false}, "sitbars": {"hasbars": false}, "chart": "", "haschart": false, "chartempty": "",
      "activities": {"hasrows": false, "id": "activities"}, "teachers": {"hasrows": false, "id": "teachers"} }
 }}
@@ -44,6 +44,26 @@
 </section>
 
 {{> local_ceduanalytics/kpis }}
+
+{{#teaching}}
+<div class="cea-grid-2">
+    <section class="cea-card">
+        <header class="cea-card-head">
+            <h2>{{#str}} tc_attention, local_ceduanalytics {{/str}}</h2>
+            <p>{{#str}} tc_attention_help, local_ceduanalytics {{/str}}</p>
+        </header>
+        {{#attention}}{{> local_ceduanalytics/table }}{{/attention}}
+        <p class="cea-card-foot"><a href="{{studentsurl}}"><i class="fa-solid fa-users" aria-hidden="true"></i> {{#str}} tc_seeall, local_ceduanalytics {{/str}}</a></p>
+    </section>
+    <section class="cea-card">
+        <header class="cea-card-head">
+            <h2>{{#str}} team_grading, local_ceduanalytics {{/str}}</h2>
+            <p>{{#str}} tc_grading_help, local_ceduanalytics {{/str}}</p>
+        </header>
+        {{#grading}}{{> local_ceduanalytics/table }}{{/grading}}
+    </section>
+</div>
+{{/teaching}}
 
 <div class="cea-grid-2">
     <section class="cea-card">

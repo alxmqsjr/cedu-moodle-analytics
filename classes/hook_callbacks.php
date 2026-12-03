@@ -48,7 +48,8 @@ class hook_callbacks {
     }
 
     /**
-     * Link to the dashboard in the "Manage" menu that the Stream theme adds to the primary navigation.
+     * Links to the dashboard in the primary navigation: an item after "My courses" for everyone with access, and
+     * (administrators) an item in the "Manage" menu that the Stream theme adds.
      *
      * Runs after the theme callback (lower priority). With another theme, or without that menu, nothing is added: the
      * dashboard is still reached through Site administration.
@@ -56,9 +57,12 @@ class hook_callbacks {
      * @param \core\hook\navigation\primary_extend $hook
      */
     public static function primary_extend(\core\hook\navigation\primary_extend $hook): void {
+        if (during_initial_install() || !isloggedin() || isguestuser() || !self::has_access()) {
+            return;
+        }
+        self::add_primary_item($hook->get_primaryview());
         if (
-            during_initial_install() || !isloggedin() || isguestuser()
-                || !get_string_manager()->string_exists('management', 'theme_stream')
+            !get_string_manager()->string_exists('management', 'theme_stream')
                 || !has_capability('local/ceduanalytics:view', \context_system::instance())
         ) {
             return;
@@ -90,5 +94,54 @@ class hook_callbacks {
             }
         }
         $menu->add_node($node, $before);
+    }
+
+    /** @var int Seconds the access check stays in the session (the menu runs on every page). */
+    const ACCESS_TTL = 600;
+
+    /**
+     * Whether the user opens the dashboard: the whole platform (administrators) or the teaching view (teachers).
+     *
+     * The teaching check looks for the capability in the user's courses, so the answer is kept in the session for a
+     * few minutes instead of being computed on every page of Moodle.
+     *
+     * @return bool
+     */
+    protected static function has_access(): bool {
+        global $SESSION, $USER;
+        if (has_capability('local/ceduanalytics:view', \context_system::instance())) {
+            return true;
+        }
+        $cached = $SESSION->local_ceduanalytics_access ?? null;
+        if (!is_array($cached) || $cached['userid'] !== (int)$USER->id || $cached['time'] < time() - self::ACCESS_TTL) {
+            $cached = ['userid' => (int)$USER->id, 'time' => time(), 'access' => local\teaching::available()];
+            $SESSION->local_ceduanalytics_access = $cached;
+        }
+        return $cached['access'];
+    }
+
+    /**
+     * "CEdu Moodle Analytics" in the primary navigation, right after "My courses" (at the end when there is none).
+     *
+     * @param \core\navigation\views\primary $primary
+     */
+    protected static function add_primary_item(\core\navigation\views\primary $primary): void {
+        $node = \navigation_node::create(
+            get_string('primarymenu', 'local_ceduanalytics'),
+            new \moodle_url('/local/ceduanalytics/index.php'),
+            \navigation_node::TYPE_ROOTNODE,
+            null,
+            'local_ceduanalytics_primary'
+        );
+        $before = null;
+        $found = false;
+        foreach ($primary->children as $child) {
+            if ($found) {
+                $before = $child->key;
+                break;
+            }
+            $found = $child->key === 'mycourses';
+        }
+        $primary->add_node($node, $before);
     }
 }

@@ -26,14 +26,21 @@ use local_ceduanalytics\local\filters;
 use local_ceduanalytics\local\navigation;
 use local_ceduanalytics\local\page\base;
 use local_ceduanalytics\local\shell;
+use local_ceduanalytics\local\teaching;
 
 require(__DIR__ . '/../../config.php');
 
 require_login();
 $context = context_system::instance();
-require_capability('local/ceduanalytics:view', $context);
+// Whole-platform dashboard (capability view) or teaching view (teachers in their courses).
+teaching::require_access();
+$mode = optional_param(teaching::PARAM, '', PARAM_ALPHA);
+if ($mode !== '') {
+    // Only a display preference of administrators who also teach (like the open menu groups).
+    teaching::switch_to($mode);
+}
 
-$def = navigation::page(optional_param('p', navigation::DEFAULT, PARAM_ALPHA));
+$def = navigation::page(optional_param('p', navigation::default_id(), PARAM_ALPHA));
 $filters = filters::from_request();
 $page = base::create($def, $filters);
 if ($cap = $page->capability()) {

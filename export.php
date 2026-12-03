@@ -30,8 +30,10 @@ require(__DIR__ . '/../../config.php');
 
 require_login();
 $context = context_system::instance();
-require_capability('local/ceduanalytics:view', $context);
-require_capability('local/ceduanalytics:export', $context);
+\local_ceduanalytics\local\teaching::require_access();
+if (!\local_ceduanalytics\local\teaching::can_export()) {
+    require_capability('local/ceduanalytics:export', $context);
+}
 
 // The function format_string() and friends need the page context; without it Moodle prints a debugging notice,
 // which would break the download.

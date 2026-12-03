@@ -18,6 +18,7 @@ namespace local_ceduanalytics\local\page;
 
 use local_ceduanalytics\local\charts;
 use local_ceduanalytics\local\courses as catalogue;
+use local_ceduanalytics\local\contacts;
 use local_ceduanalytics\local\coursestats;
 use local_ceduanalytics\local\dataset;
 use local_ceduanalytics\local\filters;
@@ -25,6 +26,7 @@ use local_ceduanalytics\local\fmt;
 use local_ceduanalytics\local\indicators;
 use local_ceduanalytics\local\scope;
 use local_ceduanalytics\local\snapshot;
+use local_ceduanalytics\local\teaching;
 
 /**
  * Course panel (detail page): how a course is doing, where students stop, who teaches it.
@@ -51,6 +53,15 @@ class course extends base {
         $all = catalogue::get_all();
         if (!isset($all[$id])) {
             throw new \moodle_exception('invalidcourseid');
+        }
+        // Teaching view: only the courses of the teacher.
+        if (teaching::active() && !in_array($id, teaching::course_ids(), true)) {
+            throw new \required_capability_exception(
+                \context_course::instance($id),
+                'local/ceduanalytics:viewteaching',
+                'nopermissions',
+                ''
+            );
         }
         $this->course = $all[$id];
         $this->cfilters = clone $filters;
@@ -83,8 +94,13 @@ class course extends base {
      * @return array
      */
     public function datasets(): array {
-        return ['activities' => get_string('course_activities', 'local_ceduanalytics'),
+        $out = ['activities' => get_string('course_activities', 'local_ceduanalytics'),
             'teachers' => get_string('course_teachers', 'local_ceduanalytics')];
+        if (teaching::active()) {
+            $out = ['attention' => get_string('tc_attention', 'local_ceduanalytics'),
+                'grading' => get_string('team_grading', 'local_ceduanalytics')] + $out;
+        }
+        return $out;
     }
 
     /**
@@ -209,9 +225,56 @@ class course extends base {
             'chart' => $chart,
             'haschart' => $chart !== '',
             'chartempty' => $this->empty_state('fa-chart-line', $str('empty_activity_title'), $str('empty_activity_text')),
+            'teaching' => teaching::active() ? [
+                'attention' => $this->get_dataset('attention')->export_for_template(),
+                'grading' => $this->get_dataset('grading')->export_for_template(),
+                'studentsurl' => $students()->out(false),
+            ] : null,
             'activities' => $this->get_dataset('activities')->export_for_template(),
             'teachers' => $this->get_dataset('teachers')->export_for_template(),
         ]);
+    }
+
+    /**
+     * Teaching view: the students of this course who ask for attention (at most 5; the full list is on Students).
+     *
+     * @return dataset
+     */
+    protected function attention_dataset(): dataset {
+        global $OUTPUT;
+        $str = fn($k, $a = null) => get_string($k, 'local_ceduanalytics', $a);
+        $ds = new dataset('attention', $str('tc_attention'), [
+            'student' => $str('col_student'), 'situation' => $str('col_situation'), 'progress' => $str('col_progress'),
+            'lastaccess' => $str('col_lastaccess'),
+        ], ['progress']);
+        $rows = (new scope($this->cfilters))->enrolments(
+            'e.userid, e.situation, e.progress, e.lastaccess, u.picture, u.imagealt, u.email, ' .
+                implode(', ', array_map(fn($f) => 'u.' . $f, \core_user\fields::get_name_fields())),
+            "e.enrolactive = 1 AND e.situation IN ('inactive', 'attention', 'notstarted')",
+            [],
+            'e.lastaccess, u.firstname',
+            false
+        );
+        foreach (array_slice($rows, 0, 5) as $r) {
+            $name = fullname($r);
+            $r->id = $r->userid;
+            $ds->add([
+                'student' => $name, 'situation' => $str('situation_' . $r->situation), 'progress' => fmt::percent($r->progress),
+                'lastaccess' => $r->lastaccess ? fmt::date((int)$r->lastaccess) : $str('never'),
+                '_html' => [
+                    'student' => $OUTPUT->user_picture($r, ['size' => 30, 'link' => false, 'class' => 'cea-avatar-sm']) . ' ' .
+                        indicators::student_link((int)$r->userid, $name),
+                    'situation' => indicators::situation_badge($r->situation),
+                    'lastaccess' => $r->lastaccess ? \html_writer::span(
+                        fmt::date((int)$r->lastaccess),
+                        '',
+                        ['title' => fmt::ago((int)$r->lastaccess)]
+                    ) : \html_writer::span($str('never'), 'cea-muted'),
+                ],
+            ]);
+        }
+        $ds->emptytext = $str('tc_noattention');
+        return $ds;
     }
 
     /**
@@ -224,12 +287,29 @@ class course extends base {
         global $DB;
         $str = fn($k, $a = null) => get_string($k, 'local_ceduanalytics', $a);
         $c = $this->course;
+        if ($id === 'attention' && teaching::active()) {
+            return $this->attention_dataset();
+        }
+        if ($id === 'grading' && teaching::active()) {
+            $ds = new dataset('grading', $str('team_grading'), [
+                'activity' => $str('col_activity'), 'waiting' => $str('col_waiting'), 'oldest' => $str('col_oldestsubmission'),
+            ], ['waiting']);
+            foreach (contacts::pending_grading([(int)$c->id]) as $g) {
+                $ds->add(['activity' => fmt::text($g['name']), 'waiting' => $g['waiting'], 'oldest' => fmt::datetime($g['oldest']),
+                    '_html' => ['activity' => \html_writer::link(
+                        new \moodle_url('/mod/assign/view.php', ['id' => $g['cmid'], 'action' => 'grading']),
+                        s(fmt::text($g['name']))
+                    ), 'oldest' => \html_writer::span(fmt::datetime($g['oldest']), '', ['title' => fmt::ago($g['oldest'])])]]);
+            }
+            $ds->emptytext = $str('tc_nograding');
+            return $ds;
+        }
         if ($id === 'teachers') {
             $ds = new dataset('teachers', $str('course_teachers'), [
                 'name' => $str('col_teacher'), 'role' => $str('col_roles'), 'lastaccess' => $str('col_lastaccesscourse'),
             ]);
             foreach (coursestats::teachers([$c->id])[$c->id] ?? [] as $t) {
-                $ds->add(['name' => $t['name'], 'role' => $t['role'],
+                $ds->add(['name' => $t['name'], 'role' => \local_ceduanalytics\local\names::roles($t['role']),
                     'lastaccess' => fmt::date($t['lastaccess']) . ' (' . fmt::ago($t['lastaccess']) . ')',
                     '_html' => ['name' => \html_writer::link(
                         new \moodle_url('/user/profile.php', ['id' => $t['userid']]),

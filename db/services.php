@@ -30,7 +30,7 @@ $functions = [
         'description' => 'Global search of the dashboard: students, courses and teachers.',
         'type' => 'read',
         'ajax' => true,
-        'capabilities' => 'local/ceduanalytics:view',
+        'capabilities' => 'local/ceduanalytics:view, local/ceduanalytics:viewteaching',
         'loginrequired' => true,
     ],
     'local_ceduanalytics_video_progress' => [

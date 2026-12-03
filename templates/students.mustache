@@ -22,7 +22,7 @@
     Example context (json):
     {"chips": [{"key": "all", "label": "Todas", "count": "10", "url": "#", "active": true, "help": ""}],
      "summary": "10 estudantes", "viewstudents": true, "urlstudents": "#", "urlenrolments": "#",
-     "table": {"hasrows": false}, "situationhelp": ""}
+     "table": {"hasrows": false}, "situationhelp": "", "canbulk": false, "bulk": null}
 }}
 <nav class="cea-sitchips" aria-label="{{#str}} col_situation, local_ceduanalytics {{/str}}">
     {{#chips}}
@@ -34,6 +34,7 @@
     {{/chips}}
 </nav>
 {{#situationhelp}}<p class="cea-help cea-sithelp"><i class="fa-solid fa-circle-info" aria-hidden="true"></i> {{situationhelp}}</p>{{/situationhelp}}
+{{#bulk}}{{{preview}}}{{/bulk}}
 
 <section class="cea-card">
     <div class="cea-toolbar">
@@ -44,6 +45,14 @@
                 <i class="fa-solid fa-list" aria-hidden="true"></i> {{#str}} students_view_enrolments, local_ceduanalytics {{/str}}</a>
         </div>
         <span class="cea-help">{{summary}}</span>
+        {{#canbulk}}
+            <label class="cea-selectall">
+                <input type="checkbox" data-action="cea-selectall" data-target="cea-table-{{table.id}}">
+                {{#str}} select_all, local_ceduanalytics {{/str}}
+            </label>
+            <span class="cea-help" data-region="cea-selcount" aria-live="polite"
+                  data-template="{{#str}} selected_count, local_ceduanalytics, __n__ {{/str}}"></span>
+        {{/canbulk}}
         <label class="cea-tablesearch">
             <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
             <span class="sr-only">{{#str}} table_filter, local_ceduanalytics {{/str}}</span>
@@ -51,5 +60,50 @@
                    placeholder="{{#str}} table_filter, local_ceduanalytics {{/str}}">
         </label>
     </div>
+    {{#bulk}}
+    <details class="cea-bulk">
+        <summary><i class="fa-regular fa-envelope" aria-hidden="true"></i> {{#str}} st_bulk, local_ceduanalytics {{/str}}</summary>
+        <form method="post" action="{{formaction}}" id="cea-bulk-form" class="cea-support-grid">
+            <input type="hidden" name="sesskey" value="{{sesskey}}">
+            <fieldset>
+                <legend class="sr-only">{{#str}} st_bulk, local_ceduanalytics {{/str}}</legend>
+                <p class="cea-help">{{#str}} st_bulk_help, local_ceduanalytics {{/str}}</p>
+                <div class="cea-support-split">
+                    <div class="cea-support-fields">
+                        <div class="cea-radios" role="radiogroup" aria-label="{{#str}} sup_kind, local_ceduanalytics {{/str}}">
+                            <label><input type="radio" name="act" value="message" checked>
+                                <i class="fa-regular fa-envelope" aria-hidden="true"></i> {{#str}} kind_message, local_ceduanalytics {{/str}}</label>
+                            <label><input type="radio" name="act" value="note">
+                                <i class="fa-regular fa-note-sticky" aria-hidden="true"></i> {{#str}} kind_note, local_ceduanalytics {{/str}}</label>
+                        </div>
+                        <label for="cea-template">{{#str}} sup_template, local_ceduanalytics {{/str}}</label>
+                        <select id="cea-template" class="custom-select" data-region="cea-template" data-target="cea-text">
+                            {{#templates}}<option value="{{id}}" data-text="{{text}}" {{#selected}}selected{{/selected}}>{{label}}</option>{{/templates}}
+                        </select>
+                        <label for="cea-text">{{#str}} sup_text, local_ceduanalytics {{/str}}</label>
+                        <textarea id="cea-text" name="text" class="form-control" rows="7" maxlength="4000">{{#templates}}{{#selected}}{{text}}{{/selected}}{{/templates}}</textarea>
+                        <label for="cea-notestate">{{#str}} sup_notestate, local_ceduanalytics {{/str}}</label>
+                        <select id="cea-notestate" name="notestate" class="custom-select">
+                            <option value="public">{{#str}} sup_notestate_public, local_ceduanalytics {{/str}}</option>
+                            <option value="draft">{{#str}} sup_notestate_draft, local_ceduanalytics {{/str}}</option>
+                        </select>
+                        <div>
+                            <button type="submit" name="mode" value="preview" class="btn btn-primary">
+                                <i class="fa-regular fa-eye" aria-hidden="true"></i> {{#str}} sup_preview_btn, local_ceduanalytics {{/str}}
+                            </button>
+                        </div>
+                    </div>
+                    <div class="cea-placeholders">
+                        <h3>{{#str}} sup_ph_title, local_ceduanalytics {{/str}}</h3>
+                        <p class="cea-help">{{#str}} sup_ph_help, local_ceduanalytics {{/str}}</p>
+                        <dl>
+                            {{#placeholders}}<div><dt><code>{{code}}</code></dt><dd>{{text}}</dd></div>{{/placeholders}}
+                        </dl>
+                    </div>
+                </div>
+            </fieldset>
+        </form>
+    </details>
+    {{/bulk}}
     {{#table}}{{> local_ceduanalytics/table }}{{/table}}
 </section>

@@ -71,7 +71,7 @@ abstract class base {
      * @return string
      */
     public function title(): string {
-        return get_string('page_' . $this->id(), 'local_ceduanalytics');
+        return get_string($this->def['string'] ?? 'page_' . $this->id(), 'local_ceduanalytics');
     }
 
     /**
@@ -80,7 +80,7 @@ abstract class base {
      * @return string
      */
     public function question(): string {
-        return get_string('page_' . $this->id() . '_q', 'local_ceduanalytics');
+        return get_string(($this->def['string'] ?? 'page_' . $this->id()) . '_q', 'local_ceduanalytics');
     }
 
     /**
@@ -155,6 +155,10 @@ abstract class base {
      * @return string[]
      */
     public function extra_blocks(): array {
+        // Extra database blocks are whole-platform data: not in the teaching view.
+        if (\local_ceduanalytics\local\teaching::active()) {
+            return [];
+        }
         return \local_ceduanalytics\local\extras::blocks($this->id());
     }
 

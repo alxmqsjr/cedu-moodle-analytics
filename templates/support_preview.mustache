@@ -21,13 +21,14 @@
 
     Example context (json):
     {"title": "3 mensagens", "isnote": false, "notestate": "", "samples": [{"name": "Ana", "text": "Olá"}],
-     "recipients": "Ana (Curso)", "hidden": [{"name": "mode", "value": "confirm"}], "formaction": "#", "cancelurl": "#"}
+     "recipients": "Ana (Curso)", "refused": "", "hidden": [{"name": "mode", "value": "confirm"}], "formaction": "#", "cancelurl": "#"}
 }}
 <section class="cea-card cea-preview" aria-labelledby="cea-preview-title">
     <header class="cea-card-head">
         <h2 id="cea-preview-title"><i class="fa-regular fa-eye" aria-hidden="true"></i> {{title}}</h2>
         <p>{{#isnote}}{{notestate}}{{/isnote}}{{^isnote}}{{#str}} sup_preview_message_help, local_ceduanalytics {{/str}}{{/isnote}}</p>
     </header>
+    {{#refused}}<p class="cea-help cea-preview-refused"><i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i> {{refused}}</p>{{/refused}}
     <div class="cea-preview-samples">
         {{#samples}}
             <figure class="cea-preview-sample">

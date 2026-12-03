@@ -238,22 +238,11 @@ class support {
      * @return array ['sent' => int, 'failed' => string[] names]
      */
     public static function send_messages(array $selection, string $text): array {
-        global $USER;
         $result = ['sent' => 0, 'failed' => []];
         foreach (self::by_student($selection) as $uid => $g) {
             $body = self::fill($text, $g['user'], $g['courses'], $g['end']);
             try {
-                if ((int)$uid === (int)$USER->id) {
-                    throw new \moodle_exception('cannotmessageself', 'local_ceduanalytics');
-                }
-                $convid = \core_message\api::get_conversation_between_users([$USER->id, $uid]);
-                if (!$convid) {
-                    $convid = \core_message\api::create_conversation(
-                        \core_message\api::MESSAGE_CONVERSATION_TYPE_INDIVIDUAL,
-                        [$USER->id, $uid]
-                    )->id;
-                }
-                \core_message\api::send_message_to_conversation($USER->id, $convid, $body, FORMAT_MOODLE);
+                useractions::send_message((int)$uid, $body);
                 $result['sent']++;
                 foreach ($g['items'] as $item) {
                     self::record_contact($item, 'message');

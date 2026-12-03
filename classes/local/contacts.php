@@ -371,6 +371,11 @@ class contacts {
             [$insql, $params] = $DB->get_in_or_equal($courseids, SQL_PARAMS_NAMED);
             $where = "AND a.course $insql";
         }
+        [$tsql, $tparams] = teaching::restrict_sql('a.course', 's.userid');
+        if ($tsql !== '') {
+            $where .= " AND $tsql";
+            $params += $tparams;
+        }
         $rows = $DB->get_records_sql("
             SELECT cm.id AS cmid, a.course, a.name, COUNT(1) AS waiting, MIN(s.timemodified) AS oldest
               FROM {assign_submission} s

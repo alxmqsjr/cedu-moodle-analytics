@@ -394,7 +394,7 @@ class security extends base {
             $mfaon = (bool)get_config('tool_mfa', 'enabled');
             foreach ($this->privileged() as $p) {
                 $u = $p['user'];
-                $roles = $p['roles'];
+                $roles = array_map([\local_ceduanalytics\local\names::class, 'role'], array_values($p['roles']));
                 if ($p['admin']) {
                     array_unshift($roles, $s('sec_siteadmin'));
                 }

@@ -76,6 +76,32 @@ define(['core_user/repository'], function(UserRepository) {
      *
      * @param {HTMLElement} app
      */
+    /**
+     * Open or close the user menu (name at the top right), as the Moodle user menu does.
+     *
+     * @param {HTMLElement} app
+     * @param {Boolean} open
+     * @param {Boolean} focusButton Give the focus back to the button (closing with Escape)
+     * @param {Boolean} focusFirst Focus the first item (opened with the keyboard; a mouse click leaves no item marked)
+     */
+    const toggleUserMenu = (app, open, focusButton, focusFirst) => {
+        const button = app.querySelector('[data-action="cea-usermenu"]');
+        const list = document.getElementById('cea-usermenu-list');
+        if (!button || !list) {
+            return;
+        }
+        list.hidden = !open;
+        button.setAttribute('aria-expanded', open ? 'true' : 'false');
+        if (open && focusFirst) {
+            const first = list.querySelector('a');
+            if (first) {
+                first.focus();
+            }
+        } else if (focusButton) {
+            button.focus();
+        }
+    };
+
     const externalLinksInNewTab = (app) => {
         const note = app.dataset.newtab || '';
         app.querySelectorAll('a[href]').forEach((a) => {
@@ -167,6 +193,23 @@ define(['core_user/repository'], function(UserRepository) {
                             }
                         }
                     }
+                } else if (action === 'cea-dialog') {
+                    const dialog = document.getElementById(target.dataset.target);
+                    if (dialog && dialog.showModal) {
+                        dialog.showModal();
+                        const input = dialog.querySelector('input[type="text"]');
+                        if (input) {
+                            input.focus();
+                        }
+                    }
+                } else if (action === 'cea-dialog-close') {
+                    const dialog = target.closest('dialog');
+                    if (dialog) {
+                        dialog.close();
+                    }
+                } else if (action === 'cea-usermenu') {
+                    // A click from the keyboard (Enter or Space) has no mouse detail.
+                    toggleUserMenu(app, target.getAttribute('aria-expanded') !== 'true', false, e.detail === 0);
                 } else if (action === 'cea-print') {
                     window.print();
                 } else if (action === 'cea-sort') {
@@ -175,11 +218,35 @@ define(['core_user/repository'], function(UserRepository) {
                 }
             });
 
+            // The user menu closes with a click outside it or with Escape.
+            document.addEventListener('click', (e) => {
+                if (!e.target.closest('.cea-usermenu')) {
+                    toggleUserMenu(app, false);
+                }
+            });
+            document.addEventListener('keydown', (e) => {
+                const list = document.getElementById('cea-usermenu-list');
+                if (e.key === 'Escape' && list && !list.hidden) {
+                    toggleUserMenu(app, false, true);
+                }
+            });
+
             // Confirmation for buttons with data-confirm.
             app.addEventListener('submit', (e) => {
                 const button = e.submitter || e.target.querySelector('[data-confirm]');
                 if (button && button.dataset && button.dataset.confirm && !window.confirm(button.dataset.confirm)) {
                     e.preventDefault();
+                }
+            });
+
+            // Typed confirmation (delete user): the button only works when the text matches.
+            app.addEventListener('input', (e) => {
+                const input = e.target;
+                if (input.matches && input.matches('[data-region="cea-typeconfirm"]')) {
+                    const button = document.getElementById(input.dataset.button);
+                    if (button) {
+                        button.disabled = input.value.trim() !== input.dataset.expected;
+                    }
                 }
             });
 

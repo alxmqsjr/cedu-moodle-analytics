@@ -52,7 +52,9 @@ class search extends external_api {
         ['query' => $query] = self::validate_parameters(self::execute_parameters(), ['query' => $query]);
         $context = \context_system::instance();
         self::validate_context($context);
-        require_capability('local/ceduanalytics:view', $context);
+        \local_ceduanalytics\local\teaching::require_access();
+        // Teaching view: only the teacher's students (respecting separate groups) and courses.
+        $teaching = \local_ceduanalytics\local\teaching::active();
 
         $query = trim($query);
         if (\core_text::strlen($query) < 2) {
@@ -72,6 +74,12 @@ class search extends external_api {
             }
             $where[] = '(' . implode(' OR ', $or) . ')';
         }
+        if ($teaching) {
+            [$tsql, $tparams] = \local_ceduanalytics\local\teaching::restrict_sql('te.courseid', 'te.userid');
+            $where[] = "EXISTS (SELECT 1 FROM {local_ceduanalytics_enrolstate} te
+                                 WHERE te.userid = u.id AND te.isstudent = 1 AND $tsql)";
+            $params += $tparams;
+        }
         $namefields = implode(', ', array_map(fn($f) => 'u.' . $f, \core_user\fields::get_name_fields()));
         $users = $DB->get_records_sql("SELECT u.id, u.email, $namefields,
                        (SELECT COUNT(1) FROM {local_ceduanalytics_enrolstate} e
@@ -82,6 +90,16 @@ class search extends external_api {
                  WHERE " . implode(' AND ', $where) . '
               ORDER BY u.lastaccess DESC', $params, 0, 12);
         foreach ($users as $u) {
+            if ($teaching) {
+                $results[] = [
+                    'type' => 'student',
+                    'typelabel' => get_string('search_student', 'local_ceduanalytics'),
+                    'title' => fullname($u),
+                    'subtitle' => $u->email,
+                    'url' => \local_ceduanalytics\local\navigation::url('student', ['id' => $u->id])->out(false),
+                ];
+                continue;
+            }
             if ($u->teaches) {
                 $results[] = [
                     'type' => 'teacher',
@@ -112,6 +130,11 @@ class search extends external_api {
                 $DB->sql_like('c.shortname', ":c{$i}b", false, false) . ')';
             $params["c{$i}a"] = '%' . $DB->sql_like_escape($term) . '%';
             $params["c{$i}b"] = '%' . $DB->sql_like_escape($term) . '%';
+        }
+        if ($teaching) {
+            [$cin, $cparams] = $DB->get_in_or_equal(\local_ceduanalytics\local\teaching::course_ids(), SQL_PARAMS_NAMED, 'tc');
+            $where[] = "c.id $cin";
+            $params += $cparams;
         }
         $courses = $DB->get_records_sql('SELECT c.id, c.fullname, c.shortname, c.visible FROM {course} c WHERE ' .
             implode(' AND ', $where) . ' ORDER BY c.startdate DESC', $params, 0, 8);

@@ -118,6 +118,10 @@ class agenda extends base {
             if ($courseids !== null && (!$cid || !$incourses($cid))) {
                 continue;
             }
+            // Teaching view: events of groups the teacher does not see are left out.
+            if (!\local_ceduanalytics\local\teaching::group_visible($cid, (int)$e->groupid)) {
+                continue;
+            }
             $kind = $e->modulename ? 'activity' : $e->eventtype;
             $type = $e->modulename ? get_string('modulename', $e->modulename) . ' · ' .
                 (get_string_manager()->string_exists('ag_event_' . $e->eventtype, 'local_ceduanalytics')

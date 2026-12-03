@@ -22,6 +22,7 @@ use local_ceduanalytics\local\coursestats;
 use local_ceduanalytics\local\dataset;
 use local_ceduanalytics\local\fmt;
 use local_ceduanalytics\local\indicators;
+use local_ceduanalytics\local\useractions;
 
 /**
  * Teacher profile: courses, contacts with students, replies and pending grading of one team member.
@@ -82,6 +83,26 @@ class teacher extends team {
     }
 
     /**
+     * The user record of the team member (null if missing or deleted).
+     *
+     * @return \stdClass|null
+     */
+    protected function user(): ?\stdClass {
+        global $DB;
+        return $DB->get_record('user', ['id' => $this->userid, 'deleted' => 0]) ?: null;
+    }
+
+    /**
+     * Message, suspend, reactivate and delete (before any output; redirects).
+     */
+    public function process_actions(): void {
+        $user = $this->user();
+        if ($user && $this->member()) {
+            useractions::process($user, $this->url(), $this->link('team'));
+        }
+    }
+
+    /**
      * The team member, or null.
      *
      * @return array|null
@@ -118,9 +139,11 @@ class teacher extends team {
      * @return string
      */
     public function content(): string {
+        global $OUTPUT;
         $s = fn($k, $a = null) => get_string($k, 'local_ceduanalytics', $a);
         $t = $this->member();
-        if (!$t) {
+        $user = $this->user();
+        if (!$t || !$user) {
             return $this->empty_state('fa-user-slash', $s('teacher_notfound'), $s('teacher_notfound_text'));
         }
         $d = $this->data();
@@ -185,8 +208,9 @@ class teacher extends team {
             'roles' => $this->roles($t['roles']),
             'suspended' => !empty($t['suspended']),
             'lastaccess' => $t['lastaccess'] ? fmt::datetime($t['lastaccess']) : $s('never'),
-            'profileurl' => (new \moodle_url('/user/profile.php', ['id' => $this->userid]))->out(false),
-            'backurl' => $this->link('team')->out(false),
+            'picture' => $OUTPUT->user_picture($user, ['size' => 96, 'link' => false, 'class' => 'cea-avatar']),
+            'message' => useractions::message_form($user, $this->url()),
+            'manage' => useractions::manage_bar($user, $this->url(), $this->link('team')->out(false)),
             'chart' => $chart,
             'haschart' => $chart !== '',
             'chartempty' => $this->empty_state('fa-envelope-open', $s('teacher_nocontacts'), $s('teacher_nocontacts_text')),

@@ -102,4 +102,38 @@ class names {
         }
         return \core_text::strtotitle(preg_replace('/[-_]fcm$/', '', $p));
     }
+
+    /** @var string[]|null Role names by short name, for the current request. */
+    protected static $rolenames = null;
+
+    /**
+     * Name of a role as Moodle shows it (in the user's language, or the name given on the site), from its short name.
+     *
+     * @param string $shortname Role short name, or "siteadmin" for the site administrators
+     * @return string
+     */
+    public static function role(string $shortname): string {
+        if ($shortname === 'siteadmin') {
+            return get_string('role_siteadmin', 'local_ceduanalytics');
+        }
+        if (self::$rolenames === null) {
+            self::$rolenames = [];
+            foreach (get_all_roles() as $r) {
+                self::$rolenames[$r->shortname] = role_get_name($r);
+            }
+        }
+        return self::$rolenames[$shortname] ?? $shortname;
+    }
+
+    /**
+     * Names of several roles, separated by commas.
+     *
+     * @param string[]|string $shortnames List, or short names separated by commas
+     * @return string
+     */
+    public static function roles($shortnames): string {
+        $list = is_array($shortnames) ? $shortnames : explode(',', (string)$shortnames);
+        $list = array_filter(array_map('trim', $list), fn($r) => $r !== '');
+        return implode(', ', array_map([self::class, 'role'], array_values($list)));
+    }
 }

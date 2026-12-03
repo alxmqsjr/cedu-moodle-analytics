@@ -27,7 +27,8 @@
                              "counter": 0, "hascounter": false, "soon": true, "phase": 2}]}],
         "backurl": "#", "version": "Versão 1.0", "title": "Início", "question": "O que está acontecendo?",
         "group": "Início", "filters": {"hasfilters": false}, "hasexports": false, "exports": [],
-        "content": "<p>Content</p>", "userpicture": "", "userfullname": "Admin", "profileurl": "#", "stateparams": []
+        "content": "<p>Content</p>", "userpicture": "", "userfullname": "Admin", "profileurl": "#", "logouturl": "#", "stateparams": [],
+        "switcher": null, "searchplaceholder": "Buscar"
     }
 }}
 <div class="local-ceduanalytics cea-app" id="cea-app" data-region="cea-app" data-newtab="{{#str}} opensinnewwindow, core {{/str}}">
@@ -89,8 +90,8 @@
                 <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
                 <input type="search" id="cea-search-input" autocomplete="off" role="combobox" aria-expanded="false"
                        aria-controls="cea-search-results" aria-autocomplete="list"
-                       placeholder="{{#str}} search_placeholder, local_ceduanalytics {{/str}}"
-                       aria-label="{{#str}} search_placeholder, local_ceduanalytics {{/str}}"
+                       placeholder="{{searchplaceholder}}"
+                       aria-label="{{searchplaceholder}}"
                        data-empty="{{#str}} search_empty, local_ceduanalytics {{/str}}"
                        data-loading="{{#str}} search_loading, local_ceduanalytics {{/str}}"
                        data-short="{{#str}} search_short, local_ceduanalytics {{/str}}">
@@ -98,10 +99,27 @@
                 <ul class="cea-search-results" id="cea-search-results" role="listbox" hidden></ul>
                 <span class="sr-only" aria-live="polite" data-region="cea-search-status"></span>
             </div>
-            <a class="cea-user" href="{{profileurl}}" title="{{userfullname}}">
-                {{{userpicture}}}
-                <span class="cea-user-name">{{userfullname}}</span>
-            </a>
+            {{#switcher}}
+            <nav class="cea-segmented cea-modeswitch" aria-label="{{#str}} mode_switch, local_ceduanalytics {{/str}}">
+                <a href="{{adminurl}}" title="{{#str}} mode_admin, local_ceduanalytics {{/str}}" class="{{#isadmin}}is-active{{/isadmin}}" {{#isadmin}}aria-current="true"{{/isadmin}}>
+                    <i class="fa-solid fa-chart-pie" aria-hidden="true"></i> <span>{{#str}} mode_admin, local_ceduanalytics {{/str}}</span></a>
+                <a href="{{teachingurl}}" title="{{#str}} mode_teaching, local_ceduanalytics {{/str}}" class="{{#isteaching}}is-active{{/isteaching}}" {{#isteaching}}aria-current="true"{{/isteaching}}>
+                    <i class="fa-solid fa-chalkboard-user" aria-hidden="true"></i> <span>{{#str}} mode_teaching, local_ceduanalytics {{/str}}</span></a>
+            </nav>
+            {{/switcher}}
+            <div class="cea-usermenu">
+                <button type="button" class="cea-user" id="cea-userbutton" data-action="cea-usermenu" aria-haspopup="true"
+                        aria-expanded="false" aria-controls="cea-usermenu-list" title="{{userfullname}}">
+                    {{{userpicture}}}
+                    <span class="cea-user-name">{{userfullname}}</span>
+                    <i class="fa-solid fa-chevron-down cea-user-caret" aria-hidden="true"></i>
+                </button>
+                <ul class="cea-usermenu-list" id="cea-usermenu-list" role="menu" aria-labelledby="cea-userbutton" hidden>
+                    <li role="none" data-region="cea-back"><a role="menuitem" href="{{profileurl}}"><i class="fa-regular fa-user" aria-hidden="true"></i> {{#str}} usermenu_profile, local_ceduanalytics {{/str}}</a></li>
+                    <li role="none" data-region="cea-back"><a role="menuitem" href="{{backurl}}"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> {{#str}} backtomoodle, local_ceduanalytics {{/str}}</a></li>
+                    <li role="none" class="cea-usermenu-sep" data-region="cea-back"><a role="menuitem" href="{{logouturl}}"><i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i> {{#str}} logout, core {{/str}}</a></li>
+                </ul>
+            </div>
         </header>
 
         <div class="cea-pagehead">

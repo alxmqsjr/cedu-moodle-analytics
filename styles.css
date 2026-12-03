@@ -4102,3 +4102,678 @@ body.local-ceduanalytics-body .embedded-blocks {
     flex-wrap: wrap;
     gap: 8px;
 }
+
+/* Fase 17: cards da equipe com ações; borda preta para administradores. */
+.local-ceduanalytics .cea-teamcard.is-admin {
+    border-left: 4px solid var(--cea-text);
+}
+
+.local-ceduanalytics .cea-teamcard-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: auto;
+    padding-top: 10px;
+    border-top: 1px dashed var(--cea-border);
+}
+
+/* Fase 17: perfis com foto, barra de gestão e faixa de números + formulário de mensagem. */
+.local-ceduanalytics .cea-profile .cea-profile-main {
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+@media (min-width: 992px) {
+    .local-ceduanalytics .cea-profile .cea-profile-main {
+        flex-wrap: nowrap;
+    }
+
+    .local-ceduanalytics .cea-profile .cea-managebar {
+        flex: 0 1 auto;
+        max-width: 62%;
+    }
+
+    .local-ceduanalytics .cea-profile .cea-profile-id {
+        min-width: 320px;
+    }
+}
+
+.local-ceduanalytics .cea-profile-pic img.userpicture,
+.local-ceduanalytics .cea-profile-pic img {
+    object-fit: cover;
+}
+
+.local-ceduanalytics .cea-profile .cea-profile-id {
+    flex: 1 1 260px;
+}
+
+.local-ceduanalytics .cea-managebar {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 6px;
+    margin-left: auto;
+    scroll-margin-top: 90px;
+}
+
+.local-ceduanalytics .cea-managebar-title {
+    color: var(--cea-muted);
+    font-size: .75rem;
+    font-weight: 700;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+}
+
+.local-ceduanalytics .cea-managebar-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 6px;
+}
+
+.local-ceduanalytics .cea-managebar-actions form {
+    margin: 0;
+}
+
+.local-ceduanalytics .cea-managebar-note {
+    flex-basis: 100%;
+    font-size: .8rem;
+    text-align: right;
+}
+
+.local-ceduanalytics .cea-managebar:target,
+.local-ceduanalytics .cea-msgform:target {
+    outline: 3px solid var(--cea-orange);
+    outline-offset: 4px;
+    border-radius: var(--cea-radius-sm);
+}
+
+.local-ceduanalytics .cea-btn-danger {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--cea-surface);
+    border: 1px solid var(--cea-red);
+    color: var(--cea-red);
+}
+
+.local-ceduanalytics .cea-btn-danger:hover,
+.local-ceduanalytics .cea-btn-danger:focus {
+    background: var(--cea-red-050);
+    color: var(--cea-red);
+}
+
+.local-ceduanalytics .cea-profileband {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(300px, 2fr);
+    gap: 14px;
+    align-items: stretch;
+    margin-bottom: 20px;
+}
+
+.local-ceduanalytics .cea-profileband-data {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.local-ceduanalytics .cea-profileband-data > .cea-kpis {
+    display: contents;
+}
+
+.local-ceduanalytics .cea-profilecontacts .cea-dl {
+    gap: 6px 8px;
+    margin: 4px 0 0;
+    font-size: .8rem;
+    line-height: 1.25;
+}
+
+.local-ceduanalytics .cea-profilecontacts .cea-dl dd {
+    font-weight: 700;
+    text-align: right;
+}
+
+.local-ceduanalytics .cea-profilecontacts .cea-dl dd small {
+    display: block;
+    font-weight: 400;
+}
+
+.local-ceduanalytics .cea-teamcard-actions .btn {
+    flex: 1 1 auto;
+    justify-content: center;
+    font-size: .8rem;
+}
+
+.local-ceduanalytics .cea-msgform {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    scroll-margin-top: 90px;
+}
+
+.local-ceduanalytics .cea-msgform-form {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.local-ceduanalytics .cea-msgform textarea {
+    flex: 1;
+    min-height: 140px;
+    resize: vertical;
+}
+
+.local-ceduanalytics .cea-msgform-foot {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+}
+
+.local-ceduanalytics .cea-msgform-status {
+    margin-bottom: 10px;
+}
+
+.local-ceduanalytics .cea-dialog {
+    width: 520px;
+    max-width: calc(100vw - 32px);
+    padding: 20px;
+    border: 0;
+    border-radius: var(--cea-radius);
+    box-shadow: 0 20px 50px rgba(16, 24, 40, .3);
+}
+
+.local-ceduanalytics .cea-dialog::backdrop {
+    background: rgba(16, 24, 40, .45);
+}
+
+.local-ceduanalytics .cea-dialog h2 {
+    margin: 0 0 12px;
+    color: var(--cea-red);
+    font-size: 1.15rem;
+    font-weight: 800;
+}
+
+.local-ceduanalytics .cea-dialog-foot {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 14px;
+}
+
+@media (max-width: 1199.98px) {
+    .local-ceduanalytics .cea-profileband {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 767.98px) {
+    .local-ceduanalytics .cea-profileband-data {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .local-ceduanalytics .cea-managebar {
+        align-items: flex-start;
+        margin-left: 0;
+    }
+
+    .local-ceduanalytics .cea-managebar-actions {
+        justify-content: flex-start;
+    }
+}
+
+@media (max-width: 419.98px) {
+    .local-ceduanalytics .cea-profileband-data {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+/* Fase 17 (ajustes): contornos mais visíveis, destaque do formulário sem mexer no padding, avatar padrão. */
+.local-ceduanalytics .cea-teamcard {
+    border-color: #c9d3e2;
+}
+
+.local-ceduanalytics .cea-btn-ghost {
+    border-color: #bcc6d6;
+}
+
+.local-ceduanalytics .cea-managebar:target,
+.local-ceduanalytics .cea-msgform:target {
+    outline: 0;
+}
+
+/* O tema (drawer.scss) zera o padding de cima de qualquer :target no layout embedded. */
+.local-ceduanalytics .cea-msgform:target {
+    padding-top: 20px;
+    border-color: var(--cea-orange);
+    box-shadow: 0 0 0 2px var(--cea-orange);
+}
+
+.local-ceduanalytics .cea-managebar:target .cea-managebar-actions {
+    padding: 6px;
+    border-radius: var(--cea-radius-sm);
+    box-shadow: 0 0 0 2px var(--cea-orange);
+}
+
+.local-ceduanalytics .cea-profile-pic .userinitials {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 84px;
+    height: 84px;
+    margin: 0;
+    border-radius: 50%;
+    background: var(--cea-navy-050);
+    color: var(--cea-navy);
+    font-size: 1.6rem;
+    font-weight: 700;
+}
+
+/* Fase 17, parte B: visão de docência. */
+.local-ceduanalytics .cea-modeswitch {
+    flex: 0 0 auto;
+    white-space: nowrap;
+}
+
+@media (max-width: 1199.98px) {
+    .local-ceduanalytics .cea-modeswitch span {
+        display: none;
+    }
+}
+
+.local-ceduanalytics .cea-avatar-sm {
+    width: 30px;
+    height: 30px;
+    margin-right: 6px;
+    border-radius: 50%;
+    object-fit: cover;
+    vertical-align: middle;
+}
+
+.local-ceduanalytics span.cea-avatar-sm.userinitials,
+.local-ceduanalytics .userinitials.cea-avatar-sm {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--cea-navy-050);
+    color: var(--cea-navy);
+    font-size: .7rem;
+    font-weight: 700;
+}
+
+.local-ceduanalytics .cea-card-foot {
+    margin: 12px 0 0;
+    font-size: .875rem;
+}
+
+.local-ceduanalytics .cea-mypending {
+    margin-bottom: 20px;
+}
+
+.local-ceduanalytics .cea-pendinglist {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.local-ceduanalytics .cea-pending {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: var(--cea-radius-sm);
+    font-size: .9rem;
+}
+
+.local-ceduanalytics .cea-pending + .cea-pending {
+    margin-top: 6px;
+}
+
+.local-ceduanalytics .cea-pending-count {
+    min-width: 2.2em;
+    font-size: 1.15rem;
+    font-weight: 700;
+    text-align: right;
+}
+
+.local-ceduanalytics .cea-pending-text {
+    flex: 1 1 220px;
+}
+
+.local-ceduanalytics .cea-pending .btn {
+    background: var(--cea-surface);
+}
+
+.local-ceduanalytics .cea-pace {
+    margin-top: 20px;
+}
+
+.local-ceduanalytics .cea-pace-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 12px;
+    margin: 0;
+}
+
+.local-ceduanalytics .cea-pace-item {
+    padding: 10px 12px;
+    border: 1px solid #c9d3e2;
+    border-radius: var(--cea-radius-sm);
+}
+
+.local-ceduanalytics .cea-pace-item dt {
+    color: var(--cea-muted);
+    font-size: .8rem;
+    font-weight: 600;
+}
+
+.local-ceduanalytics .cea-pace-item dd {
+    margin: 4px 0 0;
+    font-size: .8rem;
+    color: var(--cea-muted);
+}
+
+.local-ceduanalytics .cea-pace-item dd strong {
+    display: block;
+    color: var(--cea-navy);
+    font-size: 1.25rem;
+}
+
+.local-ceduanalytics .cea-convlist,
+.local-ceduanalytics .cea-notelist {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.local-ceduanalytics .cea-conv {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 4px;
+    border-top: 1px solid var(--cea-border);
+}
+
+.local-ceduanalytics .cea-conv.is-unread {
+    background: var(--cea-orange-050);
+}
+
+.local-ceduanalytics .cea-conv-body {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.local-ceduanalytics .cea-conv-head,
+.local-ceduanalytics .cea-note-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+}
+
+/* Fase 17: conversas com as últimas mensagens, resposta no próprio painel e destaque da administração. */
+.local-ceduanalytics .cea-conv.is-admin {
+    box-shadow: inset 3px 0 0 var(--cea-navy);
+}
+
+.local-ceduanalytics .cea-badge-admin {
+    background: var(--cea-navy);
+    color: #fff;
+}
+
+.local-ceduanalytics .cea-conv-open {
+    margin-left: auto;
+    font-size: .875rem;
+}
+
+.local-ceduanalytics .cea-conv-more,
+.local-ceduanalytics .cea-conv-noreply {
+    margin: 4px 0 0;
+    font-size: .8125rem;
+}
+
+.local-ceduanalytics .cea-conv-msgs {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin: 8px 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.local-ceduanalytics .cea-conv-msg {
+    max-width: 85%;
+    padding: 6px 10px;
+    border: 1px solid var(--cea-border);
+    border-radius: 8px;
+    background: #fff;
+    font-size: .875rem;
+}
+
+.local-ceduanalytics .cea-conv-msg.is-mine {
+    align-self: flex-end;
+    background: var(--cea-navy-050);
+}
+
+.local-ceduanalytics .cea-conv-msg-head {
+    display: block;
+    font-size: .8125rem;
+}
+
+.local-ceduanalytics .cea-conv-msg-text {
+    display: block;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}
+
+.local-ceduanalytics .cea-conv-reply {
+    margin-top: 8px;
+}
+
+.local-ceduanalytics .cea-conv-reply summary,
+.local-ceduanalytics .cea-bulk summary {
+    cursor: pointer;
+    color: var(--cea-navy);
+    font-weight: 600;
+}
+
+.local-ceduanalytics .cea-conv-reply form {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    margin-top: 6px;
+}
+
+.local-ceduanalytics .cea-conv-reply textarea {
+    width: 100%;
+}
+
+/* Fase 17: mensagem ou anotação em massa na lista de estudantes do tutor. */
+.local-ceduanalytics .cea-bulk {
+    margin: 0 0 12px;
+    padding: 10px 12px;
+    border: 1px solid var(--cea-border);
+    border-radius: 8px;
+}
+
+.local-ceduanalytics .cea-bulk[open] summary {
+    margin-bottom: 8px;
+}
+
+.local-ceduanalytics .cea-bulk fieldset {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.local-ceduanalytics .cea-preview-refused {
+    margin: 0 0 8px;
+    color: var(--cea-red);
+}
+
+.local-ceduanalytics .cea-note {
+    padding: 10px 4px;
+    border-top: 1px solid var(--cea-border);
+}
+
+.local-ceduanalytics .cea-note-draft {
+    background: var(--cea-bg);
+}
+
+.local-ceduanalytics .cea-note-edit {
+    margin-left: auto;
+    font-size: .85rem;
+}
+
+.local-ceduanalytics .cea-note-text {
+    margin-top: 4px;
+    overflow-wrap: anywhere;
+    font-size: .9rem;
+}
+
+.local-ceduanalytics .cea-note-text p:last-child {
+    margin-bottom: 0;
+}
+
+.local-ceduanalytics .cea-notefilter {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 10px;
+    margin-bottom: 12px;
+}
+
+.local-ceduanalytics .cea-notefilter label {
+    display: flex;
+    min-width: 0;
+    max-width: 100%;
+    flex-direction: column;
+    gap: 2px;
+    margin: 0;
+    font-size: .8rem;
+    font-weight: 600;
+}
+
+.local-ceduanalytics .cea-notefilter select,
+.local-ceduanalytics .cea-noteform select {
+    width: auto;
+    min-width: 0;
+    max-width: 100%;
+}
+
+.local-ceduanalytics .cea-noteform form {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.local-ceduanalytics .cea-noteform label {
+    margin: 6px 0 0;
+    font-size: .85rem;
+    font-weight: 600;
+}
+
+.local-ceduanalytics .cea-noteform .btn-primary {
+    align-self: flex-start;
+    margin-top: 8px;
+}
+
+/* Menu do usuário no topo (como o menu do usuário do Moodle). */
+.local-ceduanalytics .cea-usermenu {
+    position: relative;
+    margin-left: auto;
+}
+
+.local-ceduanalytics .cea-usermenu .cea-user {
+    margin-left: 0;
+    padding: 4px 8px 4px 4px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    cursor: pointer;
+}
+
+.local-ceduanalytics .cea-usermenu .cea-user:hover,
+.local-ceduanalytics .cea-usermenu .cea-user[aria-expanded="true"] {
+    background: var(--cea-navy-050);
+}
+
+.local-ceduanalytics .cea-user-caret {
+    color: var(--cea-muted);
+    font-size: .7rem;
+}
+
+.local-ceduanalytics .cea-usermenu-list {
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 0;
+    z-index: 1050;
+    min-width: 210px;
+    margin: 0;
+    padding: 6px 0;
+    border: 1px solid #c9d3e2;
+    border-radius: var(--cea-radius-sm);
+    background: var(--cea-surface);
+    box-shadow: var(--cea-shadow);
+    list-style: none;
+}
+
+.local-ceduanalytics .cea-usermenu-list a {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 16px;
+    color: var(--cea-text);
+    font-size: .9rem;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.local-ceduanalytics .cea-usermenu-list a:hover,
+.local-ceduanalytics .cea-usermenu-list a:focus-visible {
+    background: var(--cea-navy-050);
+}
+
+.local-ceduanalytics .cea-usermenu-list a:focus {
+    outline: 0;
+    box-shadow: none;
+}
+
+.local-ceduanalytics .cea-usermenu-list a:focus-visible {
+    box-shadow: inset 3px 0 0 var(--cea-orange);
+}
+
+.local-ceduanalytics .cea-usermenu .cea-user:focus {
+    outline: 0;
+    box-shadow: none;
+}
+
+.local-ceduanalytics .cea-usermenu .cea-user:focus-visible {
+    box-shadow: 0 0 0 2px var(--cea-orange);
+}
+
+.local-ceduanalytics .cea-usermenu-list .fa-solid,
+.local-ceduanalytics .cea-usermenu-list .fa-regular {
+    width: 1.1em;
+    color: var(--cea-muted);
+    text-align: center;
+}
+
+.local-ceduanalytics .cea-usermenu-sep {
+    margin-top: 6px;
+    padding-top: 6px;
+    border-top: 1px solid var(--cea-border);
+}
+
+@media print {
+    .local-ceduanalytics .cea-usermenu-list {
+        display: none;
+    }
+}

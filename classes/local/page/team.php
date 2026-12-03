@@ -139,7 +139,7 @@ class team extends base {
      * @return string
      */
     protected function roles(array $roles): string {
-        return implode(', ', array_map(fn($r) => get_string('role_' . $r, 'local_ceduanalytics'), $roles));
+        return \local_ceduanalytics\local\names::roles($roles);
     }
 
     /**
@@ -188,6 +188,17 @@ class team extends base {
                 'name' => $t['name'],
                 'dualmark' => \local_ceduanalytics\local\people::dual_mark($uid, 'teacher'),
                 'url' => $this->link('teacher', ['id' => $uid])->out(false),
+                'messageurl' => (new \moodle_url(
+                    $this->link('teacher', ['id' => $uid]),
+                    [],
+                    \local_ceduanalytics\local\useractions::MESSAGE_ANCHOR
+                ))->out(false),
+                'manageurl' => (new \moodle_url(
+                    $this->link('teacher', ['id' => $uid]),
+                    [],
+                    \local_ceduanalytics\local\useractions::MANAGE_ANCHOR
+                ))->out(false),
+                'isadmin' => isset($t['roles']['siteadmin']),
                 'roles' => $this->roles($t['roles']),
                 'suspended' => !empty($t['suspended']),
                 'courses' => fmt::int(count($t['courses'])),

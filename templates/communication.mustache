@@ -1,0 +1,160 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_ceduanalytics/communication
+
+    Teaching view, Communication: the teacher's conversations and the notes about their students.
+
+    Example context (json):
+    {"tabs": [{"label": "Conversas", "url": "#", "active": true}], "messengerurl": "#",
+     "isconversations": true, "hasconversations": true, "noconversations": "",
+     "replyaction": "#", "sesskey": "x",
+     "conversations": [{"id": 1, "name": "Ana", "picture": "", "student": true, "admin": false, "other": false,
+                        "profileurl": "#", "messages": [{"author": "Ana", "mine": false, "text": "Olá", "time": "1/12"}],
+                        "more": false, "time": "há 2 dias", "unread": 1, "hasunread": true, "canreply": true, "url": "#"}],
+     "isnotes": false}
+}}
+{{> local_ceduanalytics/tabs }}
+
+{{#isconversations}}
+<section class="cea-card">
+    <header class="cea-card-head">
+        <h2>{{#str}} cm_conversations, local_ceduanalytics {{/str}}</h2>
+        <p>{{#str}} cm_conversations_help, local_ceduanalytics {{/str}}</p>
+        <a class="btn cea-btn-ghost btn-sm" href="{{messengerurl}}"><i class="fa-regular fa-comments" aria-hidden="true"></i> {{#str}} cm_openmessenger, local_ceduanalytics {{/str}}</a>
+    </header>
+    {{#hasconversations}}
+        <ul class="cea-convlist">
+            {{#conversations}}
+                <li class="cea-conv{{#hasunread}} is-unread{{/hasunread}}{{#admin}} is-admin{{/admin}}" id="cea-conv-{{id}}">
+                    {{#picture}}<img class="cea-avatar-sm" src="{{picture}}" alt="" width="30" height="30">{{/picture}}
+                    <div class="cea-conv-body">
+                        <p class="cea-conv-head">
+                            {{#profileurl}}<a href="{{profileurl}}">{{name}}</a>{{/profileurl}}{{^profileurl}}<strong>{{name}}</strong>{{/profileurl}}
+                            {{#admin}}<span class="cea-badge cea-badge-admin">{{#str}} cm_admin, local_ceduanalytics {{/str}}</span>{{/admin}}
+                            {{#other}}<span class="cea-badge">{{#str}} cm_notstudent, local_ceduanalytics {{/str}}</span>{{/other}}
+                            {{#hasunread}}<span class="cea-badge cea-badge-danger">{{#str}} cm_unread, local_ceduanalytics, {{unread}} {{/str}}</span>{{/hasunread}}
+                            <span class="cea-muted">{{time}}</span>
+                            <a class="cea-conv-open" href="{{url}}">{{#str}} cm_open, local_ceduanalytics {{/str}}</a>
+                        </p>
+                        {{#more}}<p class="cea-muted cea-conv-more">{{#str}} cm_more, local_ceduanalytics {{/str}}</p>{{/more}}
+                        <ol class="cea-conv-msgs">
+                            {{#messages}}
+                                <li class="cea-conv-msg{{#mine}} is-mine{{/mine}}">
+                                    <span class="cea-conv-msg-head"><strong>{{author}}</strong> <span class="cea-muted">{{time}}</span></span>
+                                    <span class="cea-conv-msg-text">{{text}}</span>
+                                </li>
+                            {{/messages}}
+                        </ol>
+                        {{#canreply}}
+                        <details class="cea-conv-reply"{{#hasunread}} open{{/hasunread}}>
+                            <summary>{{#str}} cm_reply, local_ceduanalytics {{/str}}</summary>
+                            <form method="post" action="{{replyaction}}">
+                                <input type="hidden" name="sesskey" value="{{sesskey}}">
+                                <input type="hidden" name="ceaconvaction" value="reply">
+                                <input type="hidden" name="convid" value="{{id}}">
+                                <label class="sr-only" for="cea-reply-{{id}}">{{#str}} cm_reply_to, local_ceduanalytics, {{name}} {{/str}}</label>
+                                <textarea id="cea-reply-{{id}}" name="text" class="form-control" rows="3" maxlength="4000" required
+                                          placeholder="{{#str}} cm_reply_to, local_ceduanalytics, {{name}} {{/str}}"></textarea>
+                                <button type="submit" class="btn btn-primary btn-sm"><i class="fa-regular fa-paper-plane" aria-hidden="true"></i> {{#str}} msg_send, local_ceduanalytics {{/str}}</button>
+                            </form>
+                        </details>
+                        {{/canreply}}
+                        {{^canreply}}<p class="cea-muted cea-conv-noreply">{{#str}} cm_reply_cannot, local_ceduanalytics {{/str}}</p>{{/canreply}}
+                    </div>
+                </li>
+            {{/conversations}}
+        </ul>
+    {{/hasconversations}}
+    {{^hasconversations}}{{{noconversations}}}{{/hasconversations}}
+</section>
+{{/isconversations}}
+
+{{#isnotes}}
+<div class="cea-grid-main">
+    <section class="cea-card">
+        <header class="cea-card-head">
+            <h2>{{#str}} cm_notes, local_ceduanalytics {{/str}}</h2>
+            <p>{{#str}} cm_notes_help, local_ceduanalytics {{/str}}</p>
+        </header>
+        {{#filter}}
+        <form class="cea-notefilter" method="get" action="{{action}}">
+            {{#hidden}}<input type="hidden" name="{{name}}" value="{{value}}">{{/hidden}}
+            <label>{{#str}} col_student, local_ceduanalytics {{/str}}
+                <select name="noteuser" class="custom-select">
+                    <option value="0">{{#str}} all, core {{/str}}</option>
+                    {{#students}}<option value="{{value}}"{{#selected}} selected{{/selected}}>{{label}}</option>{{/students}}
+                </select>
+            </label>
+            <label>{{#str}} cm_state, local_ceduanalytics {{/str}}
+                <select name="notestate" class="custom-select">
+                    <option value="">{{#str}} all, core {{/str}}</option>
+                    {{#states}}<option value="{{value}}"{{#selected}} selected{{/selected}}>{{label}}</option>{{/states}}
+                </select>
+            </label>
+            <button type="submit" class="btn cea-btn-ghost btn-sm">{{#str}} filter, core {{/str}}</button>
+        </form>
+        {{/filter}}
+        {{#hasnotes}}
+            <ul class="cea-notelist">
+                {{#notes}}
+                    <li class="cea-note cea-note-{{statekey}}">
+                        <p class="cea-note-head">
+                            <a href="{{studenturl}}">{{student}}</a>
+                            <span class="cea-badge">{{state}}</span>
+                            <span class="cea-muted">{{course}} · {{author}} · {{time}}</span>
+                            {{#editurl}}<a class="cea-note-edit" href="{{editurl}}">{{#str}} edit, core {{/str}}</a>{{/editurl}}
+                        </p>
+                        <div class="cea-note-text">{{{content}}}</div>
+                    </li>
+                {{/notes}}
+            </ul>
+        {{/hasnotes}}
+        {{^hasnotes}}{{{nonotes}}}{{/hasnotes}}
+    </section>
+
+    {{#form}}
+    <section class="cea-card cea-noteform">
+        <header class="cea-card-head">
+            <h2>{{#str}} cm_addnote, local_ceduanalytics {{/str}}</h2>
+            <p>{{#str}} cm_addnote_help, local_ceduanalytics {{/str}}</p>
+        </header>
+        <form method="post" action="{{action}}">
+            <input type="hidden" name="sesskey" value="{{sesskey}}">
+            <input type="hidden" name="ceanoteaction" value="add">
+            <label for="cea-notecourse">{{#str}} col_course, local_ceduanalytics {{/str}}</label>
+            <select id="cea-notecourse" name="notecourse" class="custom-select" required>
+                {{#courses}}<option value="{{value}}">{{label}}</option>{{/courses}}
+            </select>
+            <label for="cea-noteuser">{{#str}} col_student, local_ceduanalytics {{/str}}</label>
+            <select id="cea-noteuser" name="noteuser" class="custom-select" required>
+                {{#students}}<option value="{{value}}"{{#selected}} selected{{/selected}}>{{label}}</option>{{/students}}
+            </select>
+            <label for="cea-notepublish">{{#str}} cm_state, local_ceduanalytics {{/str}}</label>
+            <select id="cea-notepublish" name="notepublish" class="custom-select">
+                <option value="public">{{#str}} cm_state_public, local_ceduanalytics {{/str}}</option>
+                <option value="draft">{{#str}} cm_state_draft, local_ceduanalytics {{/str}}</option>
+                {{#sitestate}}<option value="site">{{#str}} cm_state_site, local_ceduanalytics {{/str}}</option>{{/sitestate}}
+            </select>
+            <label for="cea-notecontent">{{#str}} cm_notetext, local_ceduanalytics {{/str}}</label>
+            <textarea id="cea-notecontent" name="notecontent" class="form-control" rows="5" required></textarea>
+            <button type="submit" class="btn btn-primary">{{#str}} cm_savenote, local_ceduanalytics {{/str}}</button>
+        </form>
+    </section>
+    {{/form}}
+</div>
+{{/isnotes}}

@@ -83,7 +83,8 @@ class shell {
         $filterparams = $filters->params();
 
         $exports = [];
-        if (has_capability('local/ceduanalytics:export', $context) && count($page->all_datasets()) > 1) {
+        $canexport = teaching::can_export();
+        if ($canexport && count($page->all_datasets()) > 1) {
             // Every list of the page in one spreadsheet (one sheet per list).
             $exports[] = [
                 'label' => get_string('export_alllists', 'local_ceduanalytics'),
@@ -91,7 +92,7 @@ class shell {
                     'format' => 'excel'] + $filterparams + $page->state_params()))->out(false),
             ];
         }
-        if (has_capability('local/ceduanalytics:export', $context)) {
+        if ($canexport) {
             foreach ($page->all_datasets() as $id => $label) {
                 foreach (['csv' => 'CSV', 'excel' => 'XLSX'] as $format => $flabel) {
                     $exports[] = [
@@ -114,7 +115,12 @@ class shell {
         $data = [
             'logourl' => local_ceduanalytics_get_logo_url()->out(false),
             'pluginname' => get_string('pluginname', 'local_ceduanalytics'),
-            'homeurl' => navigation::url(navigation::DEFAULT, $filterparams)->out(false),
+            'homeurl' => navigation::url(navigation::default_id(), $filterparams)->out(false),
+            'switcher' => teaching::switcher($page->url()),
+            'searchplaceholder' => get_string(
+                teaching::active() ? 'search_placeholder_teaching' : 'search_placeholder',
+                'local_ceduanalytics'
+            ),
             'menu' => navigation::menu($page->id(), $filterparams),
             'backurl' => (new \moodle_url('/'))->out(false),
             'version' => get_string('version', 'local_ceduanalytics', $plugin->release),
@@ -131,6 +137,7 @@ class shell {
             'userpicture' => $OUTPUT->user_picture($USER, ['size' => 36, 'link' => false, 'alttext' => false]),
             'userfullname' => fullname($USER),
             'profileurl' => (new \moodle_url('/user/profile.php', ['id' => $USER->id]))->out(false),
+            'logouturl' => (new \moodle_url('/login/logout.php', ['sesskey' => sesskey()]))->out(false),
             'stateparams' => array_map(
                 fn($k, $v) => ['name' => $k, 'value' => $v],
                 array_keys($page->state_params()),

@@ -23,7 +23,8 @@
     {"picture": "", "fullname": "Ana", "dualmark": "", "email": "a@example.com", "username": "ana", "auth": "manual", "suspended": false,
      "uf": "SP", "ufsource": "Declarada", "city": "", "institution": "", "jobtitle": "", "segment": "", "created": "",
      "firstaccess": "", "lastaccess": "", "profilefields": [], "kpis": [], "contacts": [], "chart": "", "haschart": false,
-     "chartempty": "", "table": {"hasrows": false}, "links": []}
+     "chartempty": "", "table": {"hasrows": false}, "links": [], "message": null, "showprofilefields": true,
+     "contactslabel": "Contatos", "contactshelp": ""}
 }}
 <section class="cea-card cea-profile">
     <div class="cea-profile-main">
@@ -48,33 +49,39 @@
     </dl>
 </section>
 
-{{> local_ceduanalytics/kpis }}
-
-<div class="cea-grid-main">
-    <section class="cea-card">
-        <header class="cea-card-head">
-            <h2>{{#str}} st_activity, local_ceduanalytics {{/str}}</h2>
-            <p>{{#str}} st_activity_help, local_ceduanalytics {{/str}}</p>
-        </header>
-        {{#haschart}}<div class="cea-chart">{{{chart}}}</div>{{/haschart}}
-        {{^haschart}}{{{chartempty}}}{{/haschart}}
-    </section>
-    <section class="cea-card">
-        <header class="cea-card-head">
-            <h2>{{#str}} st_contacts, local_ceduanalytics {{/str}}</h2>
-            <p>{{#str}} st_contacts_help, local_ceduanalytics {{/str}}</p>
-        </header>
-        <dl class="cea-dl">
-            {{#contacts}}<dt>{{label}}</dt><dd>{{value}} <small class="cea-muted">· {{last}}</small></dd>{{/contacts}}
-        </dl>
-    </section>
+<div class="cea-profileband">
+    <div class="cea-profileband-data">
+        {{> local_ceduanalytics/kpis }}
+        <section class="cea-kpi cea-profilecontacts">
+            <div class="cea-kpi-head">
+                <span class="cea-kpi-label">{{contactslabel}}</span>
+                <span class="cea-info" tabindex="0" role="note" title="{{contactshelp}}" aria-label="{{contactshelp}}">
+                    <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
+                </span>
+            </div>
+            <dl class="cea-dl">
+                {{#contacts}}<dt>{{label}}</dt><dd>{{value}} <small class="cea-muted">· {{last}}</small></dd>{{/contacts}}
+            </dl>
+        </section>
+    </div>
+    {{> local_ceduanalytics/messageform }}
 </div>
+
+<section class="cea-card">
+    <header class="cea-card-head">
+        <h2>{{#str}} st_activity, local_ceduanalytics {{/str}}</h2>
+        <p>{{#str}} st_activity_help, local_ceduanalytics {{/str}}</p>
+    </header>
+    {{#haschart}}<div class="cea-chart">{{{chart}}}</div>{{/haschart}}
+    {{^haschart}}{{{chartempty}}}{{/haschart}}
+</section>
 
 <section class="cea-card">
     <header class="cea-card-head"><h2>{{#str}} student_enrolments, local_ceduanalytics {{/str}}</h2></header>
     {{#table}}{{> local_ceduanalytics/table }}{{/table}}
 </section>
 
+{{#showprofilefields}}
 <section class="cea-card">
     <header class="cea-card-head">
         <h2>{{#str}} st_profilefields, local_ceduanalytics {{/str}}</h2>
@@ -84,3 +91,4 @@
         {{#profilefields}}<dt>{{label}}</dt><dd>{{{value}}}</dd>{{/profilefields}}
     </dl>
 </section>
+{{/showprofilefields}}

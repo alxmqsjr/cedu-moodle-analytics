@@ -17,9 +17,9 @@
 /**
  * Capabilities for CEdu Moodle Analytics.
  *
- * No archetypes are granted on purpose: only site administrators (who hold
- * every capability implicitly) can use the dashboard, unless an administrator
- * explicitly assigns these capabilities to a role.
+ * The whole-platform capabilities have no archetypes on purpose: only site administrators (who hold
+ * every capability implicitly) can use the full dashboard, unless an administrator explicitly assigns
+ * them to a role. The teaching view (viewteaching) is granted to the teacher roles in their courses.
  *
  * @package    local_ceduanalytics
  * @copyright  2026 Alexandre Marques <https://github.com/alxmqsjr>
@@ -49,6 +49,17 @@ $capabilities = [
         'captype' => 'write',
         'contextlevel' => CONTEXT_SYSTEM,
         'archetypes' => [],
+    ],
+    // Teaching view: a teacher sees, in the courses where this is allowed, their own courses, students (respecting
+    // separate groups), communication and pending work. Granted to the teacher roles by default.
+    'local/ceduanalytics:viewteaching' => [
+        'riskbitmask' => RISK_PERSONAL,
+        'captype' => 'read',
+        'contextlevel' => CONTEXT_COURSE,
+        'archetypes' => [
+            'editingteacher' => CAP_ALLOW,
+            'teacher' => CAP_ALLOW,
+        ],
     ],
     // Manage dashboard configuration: course lines, segments, alert rules, goals, templates.
     'local/ceduanalytics:configure' => [

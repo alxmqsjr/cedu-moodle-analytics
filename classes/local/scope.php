@@ -71,9 +71,25 @@ class scope {
     /**
      * Course ids selected by the course filters, or null for "all courses".
      *
+     * In the teaching view the result is always limited to the courses of the teacher (see teaching).
+     *
      * @return int[]|null
      */
     public function course_ids(): ?array {
+        $ids = $this->filtered_course_ids();
+        if (!teaching::active()) {
+            return $ids;
+        }
+        $mine = teaching::course_ids();
+        return $ids === null ? $mine : array_values(array_intersect($ids, $mine));
+    }
+
+    /**
+     * Course ids selected by the course filters only, or null for "all courses".
+     *
+     * @return int[]|null
+     */
+    protected function filtered_course_ids(): ?array {
         global $DB;
         $f = $this->filters;
         if (!$f->category && !$f->line && !$f->course) {
@@ -131,6 +147,12 @@ class scope {
         if ($usql !== '') {
             $where[] = $usql;
             $params += $uparams;
+        }
+        // Teaching view: separate groups.
+        [$tsql, $tparams] = teaching::restrict_sql('e.courseid', 'e.userid');
+        if ($tsql !== '') {
+            $where[] = $tsql;
+            $params += $tparams;
         }
         if ($withperiod && $this->from > 0) {
             $pto = self::p('to');
@@ -255,7 +277,7 @@ class scope {
      * @return string
      */
     public function cachekey(string $block): string {
-        return $block . '_' . md5(json_encode([$this->filters->params(), $this->from, $this->to]));
+        return $block . '_' . md5(json_encode([$this->filters->params(), $this->from, $this->to, teaching::cache_suffix()]));
     }
 
     /**

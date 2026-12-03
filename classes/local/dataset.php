@@ -39,6 +39,8 @@ class dataset {
     public $rows = [];
     /** @var string[] Columns shown on screen only (e.g. selection checkboxes) */
     public $screenonly = [];
+    /** @var string[] Columns only in the exported files (e.g. details that the screen shows elsewhere) */
+    public $exportonly = [];
     /** @var string[] Columns merged across rows with the same _mergekey */
     public $mergecols = [];
     /** @var string[] Columns that hold the name of a person (the e-mail is shown under it) */
@@ -120,7 +122,7 @@ class dataset {
                 break;
             }
         }
-        $hidden = $person ? ['email'] : [];
+        $hidden = array_merge($person ? ['email'] : [], $this->exportonly);
         $columns = array_diff_key($this->columns, array_flip($hidden));
         $headers = [];
         foreach ($columns as $col => $label) {
