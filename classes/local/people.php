@@ -22,7 +22,7 @@ namespace local_ceduanalytics\local;
  * Only the fields the dashboard shows are loaded (names, e-mail, picture, access and status); never the password hash.
  *
  * @package    local_ceduanalytics
- * @copyright  2026 Alexandre Marques <https://github.com/alxmqsjr>
+ * @copyright  2026 Alexandre Marques <https://alxmqsjr.com.br>
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class people {

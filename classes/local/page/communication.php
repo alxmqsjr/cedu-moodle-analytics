@@ -29,7 +29,7 @@ use local_ceduanalytics\local\teaching;
  * see (their drafts, course notes and site notes). New notes are saved with note_save(), as notes/edit.php does.
  *
  * @package    local_ceduanalytics
- * @copyright  2026 Alexandre Marques <https://github.com/alxmqsjr>
+ * @copyright  2026 Alexandre Marques <https://alxmqsjr.com.br>
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class communication extends base {

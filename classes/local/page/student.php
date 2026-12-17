@@ -27,7 +27,7 @@ use local_ceduanalytics\local\useractions;
  * Student profile (detail page): who the student is, every enrolment and the activity over time.
  *
  * @package    local_ceduanalytics
- * @copyright  2026 Alexandre Marques <https://github.com/alxmqsjr>
+ * @copyright  2026 Alexandre Marques <https://alxmqsjr.com.br>
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class student extends base {

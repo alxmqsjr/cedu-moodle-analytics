@@ -25,7 +25,7 @@ use local_ceduanalytics\local\page\base;
  * Every table comes from the same dataset the dashboard page shows, so the numbers match the screen.
  *
  * @package    local_ceduanalytics
- * @copyright  2026 Alexandre Marques <https://github.com/alxmqsjr>
+ * @copyright  2026 Alexandre Marques <https://alxmqsjr.com.br>
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class periodreport {

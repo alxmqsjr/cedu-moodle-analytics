@@ -24,7 +24,7 @@ use local_ceduanalytics\local\fmt;
  * Platform alerts: every problem found, by category and severity.
  *
  * @package    local_ceduanalytics
- * @copyright  2026 Alexandre Marques <https://github.com/alxmqsjr>
+ * @copyright  2026 Alexandre Marques <https://alxmqsjr.com.br>
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class alerts extends base {

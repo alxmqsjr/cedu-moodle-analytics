@@ -20,7 +20,7 @@ namespace local_ceduanalytics\local;
  * Brazilian reference data: states (UF), regions, IBGE codes and telephone area codes (DDD).
  *
  * @package    local_ceduanalytics
- * @copyright  2026 Alexandre Marques <https://github.com/alxmqsjr>
+ * @copyright  2026 Alexandre Marques <https://alxmqsjr.com.br>
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class br {

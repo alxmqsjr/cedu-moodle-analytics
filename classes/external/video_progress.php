@@ -26,7 +26,7 @@ use local_ceduanalytics\local\videos;
  * Records the playback of an embedded YouTube video by the current user (called by amd/videotrack).
  *
  * @package    local_ceduanalytics
- * @copyright  2026 Alexandre Marques <https://github.com/alxmqsjr>
+ * @copyright  2026 Alexandre Marques <https://alxmqsjr.com.br>
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class video_progress extends external_api {

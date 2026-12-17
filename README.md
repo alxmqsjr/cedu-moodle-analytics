@@ -41,4 +41,4 @@ metadados; feedbacks anônimos continuam anônimos.
 - O mapa (`classes/local/brmap.php`) é gerado da malha de UFs do IBGE (API de malhas v3, qualidade mínima).
 
 ## Autoria
-**Alexandre Marques Almeida Junior** — https://github.com/alxmqsjr
+**Alexandre Marques Almeida Junior** — https://alxmqsjr.com.br

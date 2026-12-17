@@ -20,7 +20,7 @@
  * Written as a plain AMD module (no ES module syntax), so it runs without a Grunt build.
  *
  * @module     local_ceduanalytics/shell
- * @copyright  2026 Alexandre Marques <https://github.com/alxmqsjr>
+ * @copyright  2026 Alexandre Marques <https://alxmqsjr.com.br>
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 define(['core_user/repository'], function(UserRepository) {

@@ -30,7 +30,7 @@ use local_ceduanalytics\local\scope;
  * activities and no certificate. Moodle course completion is shown too (it is not configured).
  *
  * @package    local_ceduanalytics
- * @copyright  2026 Alexandre Marques <https://github.com/alxmqsjr>
+ * @copyright  2026 Alexandre Marques <https://alxmqsjr.com.br>
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class completions extends base {

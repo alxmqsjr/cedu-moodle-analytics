@@ -20,7 +20,7 @@ namespace local_ceduanalytics\local\page;
  * Page not yet delivered: explains what it will show and in which phase.
  *
  * @package    local_ceduanalytics
- * @copyright  2026 Alexandre Marques <https://github.com/alxmqsjr>
+ * @copyright  2026 Alexandre Marques <https://alxmqsjr.com.br>
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class placeholder extends base {

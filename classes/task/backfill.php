@@ -20,7 +20,7 @@ namespace local_ceduanalytics\task;
  * Full (historical) processing: whole log, snapshot and attributes. Queued at install time.
  *
  * @package    local_ceduanalytics
- * @copyright  2026 Alexandre Marques <https://github.com/alxmqsjr>
+ * @copyright  2026 Alexandre Marques <https://alxmqsjr.com.br>
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class backfill extends \core\task\adhoc_task {

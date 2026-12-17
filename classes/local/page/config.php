@@ -28,7 +28,7 @@ use local_ceduanalytics\local\snapshot;
  * Dashboard configuration: courses and course lines, audience segments, data processing.
  *
  * @package    local_ceduanalytics
- * @copyright  2026 Alexandre Marques <https://github.com/alxmqsjr>
+ * @copyright  2026 Alexandre Marques <https://alxmqsjr.com.br>
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class config extends base {

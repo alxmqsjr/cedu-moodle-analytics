@@ -26,7 +26,7 @@ use local_ceduanalytics\local\security as sec;
  * Security: recommendations as alerts, failed logins, targeted accounts, IPs and privileged accounts.
  *
  * @package    local_ceduanalytics
- * @copyright  2026 Alexandre Marques <https://github.com/alxmqsjr>
+ * @copyright  2026 Alexandre Marques <https://alxmqsjr.com.br>
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class security extends base {

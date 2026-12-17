@@ -23,7 +23,7 @@ namespace local_ceduanalytics\local;
  * parent. Plugins whose code was removed from the server but are still registered in the database are reported as such.
  *
  * @package    local_ceduanalytics
- * @copyright  2026 Alexandre Marques <https://github.com/alxmqsjr>
+ * @copyright  2026 Alexandre Marques <https://alxmqsjr.com.br>
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class plugins {

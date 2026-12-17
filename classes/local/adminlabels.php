@@ -25,7 +25,7 @@ namespace local_ceduanalytics\local;
  * the Moodle string with the same name as the setting is used, and, failing that, the technical name alone.
  *
  * @package    local_ceduanalytics
- * @copyright  2026 Alexandre Marques <https://github.com/alxmqsjr>
+ * @copyright  2026 Alexandre Marques <https://alxmqsjr.com.br>
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class adminlabels {

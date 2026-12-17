@@ -25,7 +25,7 @@ namespace local_ceduanalytics\local;
  * Strings: x_<id> (title), x_<id>_help (what it shows), x_<id>_empty (when there are no rows).
  *
  * @package    local_ceduanalytics
- * @copyright  2026 Alexandre Marques <https://github.com/alxmqsjr>
+ * @copyright  2026 Alexandre Marques <https://alxmqsjr.com.br>
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class extras {
