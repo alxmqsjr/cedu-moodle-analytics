@@ -61,6 +61,14 @@ $capabilities = [
             'teacher' => CAP_ALLOW,
         ],
     ],
+    // Exchange data with the portal (web service account only): read the courses and students, with e-mail and CPF as
+    // codes, and store the campaign totals.
+    'local/ceduanalytics:portalexport' => [
+        'riskbitmask' => RISK_PERSONAL,
+        'captype' => 'write',
+        'contextlevel' => CONTEXT_SYSTEM,
+        'archetypes' => [],
+    ],
     // Manage dashboard configuration: course lines, segments, alert rules, goals, templates.
     'local/ceduanalytics:configure' => [
         'riskbitmask' => RISK_CONFIG,

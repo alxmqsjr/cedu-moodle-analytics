@@ -25,8 +25,8 @@
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->component = 'local_ceduanalytics';
-$plugin->version   = 2026121700;
+$plugin->version   = 2026122804;
 $plugin->requires  = 2024100700;
 $plugin->supported = [405, 405];
 $plugin->maturity  = MATURITY_STABLE;
-$plugin->release   = '1.2.1';
+$plugin->release   = '1.3.0';

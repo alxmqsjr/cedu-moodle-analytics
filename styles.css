@@ -730,6 +730,22 @@ body.local-ceduanalytics-body .embedded-blocks {
     color: var(--cea-muted);
 }
 
+.local-ceduanalytics .cea-portalcode,
+.local-ceduanalytics .cea-portalform {
+    margin-top: 16px;
+}
+
+.local-ceduanalytics .cea-portalcode textarea {
+    font-family: monospace;
+    font-size: .8rem;
+    word-break: break-all;
+}
+
+.local-ceduanalytics .cea-badge-campaign {
+    background: var(--cea-orange-050);
+    color: #8a5100;
+}
+
 .local-ceduanalytics .cea-badge-danger {
     background: var(--cea-red-050);
     color: var(--cea-red);

@@ -1,0 +1,91 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_ceduanalytics/config_portal
+
+    Configuration: connection with the portal (WordPress).
+
+    Example context (json):
+    {"flows": [{"title": "O portal lê", "text": "Cursos e matrículas"}], "connected": true,
+     "checks": [{"label": "HTTPS", "ok": true, "help": ""}], "lastread": "x", "lasttotals": "x", "ips": "",
+     "canmanage": true, "code": "", "formaction": "#", "sesskey": "x"}
+}}
+<div class="cea-alert cea-alert-info">
+    <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
+    <div><p>{{#str}} portal_intro, local_ceduanalytics {{/str}}</p></div>
+</div>
+
+<div class="cea-grid-2">
+    <section class="cea-card">
+        <header class="cea-card-head"><h2>{{#str}} portal_flows, local_ceduanalytics {{/str}}</h2></header>
+        <div class="cea-processinfo">
+            <dl>
+                {{#flows}}<dt>{{title}}</dt><dd>{{text}}</dd>{{/flows}}
+            </dl>
+        </div>
+    </section>
+
+    <section class="cea-card">
+        <header class="cea-card-head"><h2>{{#str}} portal_connection, local_ceduanalytics {{/str}}</h2></header>
+        {{#connected}}
+            <dl class="cea-dl">
+                {{#checks}}
+                    <dt>{{label}}</dt>
+                    <dd>{{#ok}}{{#str}} yes {{/str}}{{/ok}}{{^ok}}<span class="cea-badge cea-badge-danger">{{#str}} no {{/str}}</span> {{help}}{{/ok}}</dd>
+                {{/checks}}
+                <dt>{{#str}} portal_ips, local_ceduanalytics {{/str}}</dt><dd>{{ips}}{{^ips}}{{#str}} portal_ips_any, local_ceduanalytics {{/str}}{{/ips}}</dd>
+                <dt>{{#str}} portal_lastread, local_ceduanalytics {{/str}}</dt><dd>{{lastread}}</dd>
+                <dt>{{#str}} portal_lasttotals, local_ceduanalytics {{/str}}</dt><dd>{{lasttotals}}</dd>
+            </dl>
+        {{/connected}}
+        {{^connected}}<p>{{#str}} portal_notconnected, local_ceduanalytics {{/str}}</p>{{/connected}}
+        {{^canmanage}}<p class="cea-muted">{{#str}} portal_onlyadmin, local_ceduanalytics {{/str}}</p>{{/canmanage}}
+
+        {{#canmanage}}
+            {{#code}}
+                <div class="cea-portalcode">
+                    <label for="cea-portalcode">{{#str}} portal_code, local_ceduanalytics {{/str}}</label>
+                    <textarea id="cea-portalcode" class="form-control" rows="6" readonly spellcheck="false">{{code}}</textarea>
+                    <p class="cea-muted">{{#str}} portal_code_help, local_ceduanalytics {{/str}}</p>
+                </div>
+            {{/code}}
+            {{#connected}}
+                <div class="cea-formactions cea-formactions-left">
+                    <form method="post" action="{{formaction}}">
+                        <input type="hidden" name="sesskey" value="{{sesskey}}">
+                        <input type="hidden" name="action" value="portalcode">
+                        <button type="submit" class="btn btn-primary"><i class="fa-solid fa-key" aria-hidden="true"></i> {{#str}} portal_showcode, local_ceduanalytics {{/str}}</button>
+                    </form>
+                    <form method="post" action="{{formaction}}">
+                        <input type="hidden" name="sesskey" value="{{sesskey}}">
+                        <input type="hidden" name="action" value="portaldisconnect">
+                        <button type="submit" class="btn cea-btn-ghost" data-confirm="{{#str}} portal_disconnect_confirm, local_ceduanalytics {{/str}}">{{#str}} portal_disconnect, local_ceduanalytics {{/str}}</button>
+                    </form>
+                </div>
+            {{/connected}}
+            <form method="post" action="{{formaction}}" class="cea-portalform">
+                <input type="hidden" name="sesskey" value="{{sesskey}}">
+                <input type="hidden" name="action" value="portalconnect">
+                <label for="cea-portalips">{{#str}} portal_ips, local_ceduanalytics {{/str}}</label>
+                <input type="text" id="cea-portalips" name="ips" class="form-control" value="{{ips}}" aria-describedby="cea-portalips-help">
+                <p class="cea-muted" id="cea-portalips-help">{{#str}} portal_ips_help, local_ceduanalytics {{/str}}</p>
+                {{#connected}}<button type="submit" class="btn cea-btn-ghost" data-confirm="{{#str}} portal_renew_confirm, local_ceduanalytics {{/str}}">{{#str}} portal_renew, local_ceduanalytics {{/str}}</button>{{/connected}}
+                {{^connected}}<button type="submit" class="btn btn-primary"><i class="fa-solid fa-plug" aria-hidden="true"></i> {{#str}} portal_connect, local_ceduanalytics {{/str}}</button>{{/connected}}
+            </form>
+        {{/canmanage}}
+    </section>
+</div>

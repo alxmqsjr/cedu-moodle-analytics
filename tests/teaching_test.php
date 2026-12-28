@@ -170,13 +170,13 @@ final class teaching_test extends \advanced_testcase {
     }
 
     /**
-     * "CEdu Moodle Analytics" in the Moodle menu, after "My courses", only for who opens the dashboard.
+     * "CEdu Analytics" in the Moodle menu, after "Site administration", only for who opens the dashboard.
      */
     public function test_primary_menu(): void {
         $this->setUser($this->users['teacher']);
         $keys = array_values($this->primary_keys());
         $this->assertContains('local_ceduanalytics_primary', $keys);
-        $this->assertSame('local_ceduanalytics_primary', $keys[array_search('mycourses', $keys, true) + 1]);
+        $this->assertSame('local_ceduanalytics_primary', $keys[array_search('siteadminnode', $keys, true) + 1]);
         $this->setUser($this->users['s1']);
         $this->assertNotContains('local_ceduanalytics_primary', $this->primary_keys());
         $this->setAdminUser();

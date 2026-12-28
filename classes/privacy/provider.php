@@ -49,6 +49,7 @@ class provider implements
         'local_ceduanalytics_savedview' => ['name', 'pageid', 'params', 'timecreated'],
         'local_ceduanalytics_video' => ['courseid', 'cmid', 'videoid', 'duration', 'watchedsecs', 'plays', 'linkclicks',
             'timefirst', 'timelast'],
+        'local_ceduanalytics_campaign' => ['edition', 'title', 'timesent', 'tocheck'],
         'local_ceduanalytics_followup' => ['courseid', 'reason', 'status', 'assignedto', 'contacts', 'lastcontact',
             'lastkind', 'usermodified', 'timemodified'],
     ];
@@ -80,6 +81,13 @@ class provider implements
             'username' => 'privacy:metadata:local_ceduanalytics_security:username',
             'attempts' => 'privacy:metadata:field',
         ], 'privacy:metadata:local_ceduanalytics_security');
+        $collection->add_external_location_link('portal', [
+            'userid' => 'privacy:metadata:portal:userid',
+            'email' => 'privacy:metadata:portal:email',
+            'cpf' => 'privacy:metadata:portal:cpf',
+            'school' => 'privacy:metadata:portal:school',
+            'enrolments' => 'privacy:metadata:portal:enrolments',
+        ], 'privacy:metadata:portal');
         $collection->add_subsystem_link('core_message', [], 'privacy:metadata:core_message');
         $collection->add_subsystem_link('core_notes', [], 'privacy:metadata:core_notes');
         $collection->add_user_preference('local_ceduanalytics_menu', 'privacy:metadata:preference:menu');

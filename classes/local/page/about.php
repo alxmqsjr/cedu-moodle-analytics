@@ -35,7 +35,7 @@ class about extends base {
         'watched', 'severity'];
 
     /** @var string[] Common reading topics (about_read_<key> and about_read_<key>_text). */
-    const READ = ['filters', 'numbers', 'tables', 'empty', 'export', 'views', 'search', 'data', 'privacy'];
+    const READ = ['filters', 'numbers', 'tables', 'empty', 'export', 'views', 'search', 'data', 'portal', 'privacy'];
 
     /**
      * Page body.

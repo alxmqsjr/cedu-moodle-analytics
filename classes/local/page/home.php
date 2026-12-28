@@ -22,6 +22,7 @@ use local_ceduanalytics\local\dataset;
 use local_ceduanalytics\local\fmt;
 use local_ceduanalytics\local\indicators;
 use local_ceduanalytics\local\overview;
+use local_ceduanalytics\local\portal;
 use local_ceduanalytics\local\scope;
 use local_ceduanalytics\local\snapshot;
 
@@ -90,7 +91,28 @@ class home extends base {
             'ufbars' => $ufbars,
             'courses' => $this->get_dataset('courses')->export_for_template(),
             'remobilise' => $this->remobilise($scope),
+            'campaigns' => $this->campaigns(),
         ]);
+    }
+
+    /**
+     * Tiles of the latest campaign, with the link to the Campaigns page. Not affected by the filters.
+     *
+     * @return array|false false without the integration or before the first totals
+     */
+    protected function campaigns() {
+        $totals = portal::enabled() ? portal::totals() : null;
+        if (!$totals) {
+            return false;
+        }
+        return [
+            'help' => get_string('home_campaigns_help', 'local_ceduanalytics', $totals['editions'][0]['edition']),
+            'url' => $this->link('campaigns')->out(false),
+            'kpis' => (new campaigns(['id' => 'campaigns'], $this->filters))->tiles(
+                $totals['editions'][0],
+                $this->link('campaigns')
+            ),
+        ];
     }
 
     /**

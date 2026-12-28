@@ -142,5 +142,22 @@ if ($hassiteconfig) {
                 $fieldchoices
             ));
         }
+
+        // Portal (WordPress).
+        $settings->add(new admin_setting_heading(
+            'local_ceduanalytics/portalheading',
+            get_string('settings_portal', 'local_ceduanalytics'),
+            get_string('settings_portal_desc', 'local_ceduanalytics', (new moodle_url(
+                '/local/ceduanalytics/index.php',
+                ['p' => 'config', 'tab' => 'portal']
+            ))->out())
+        ));
+        $settings->add(new admin_setting_configselect(
+            'local_ceduanalytics/field_cpf',
+            get_string('settings_field_cpf', 'local_ceduanalytics'),
+            '',
+            isset($fieldchoices['cpf']) ? 'cpf' : '',
+            $fieldchoices
+        ));
     }
 }

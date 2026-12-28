@@ -40,4 +40,28 @@ $functions = [
         'ajax' => true,
         'loginrequired' => true,
     ],
+    'local_ceduanalytics_portal_export' => [
+        'classname' => \local_ceduanalytics\external\portal_export::class,
+        'description' => 'Courses and students for the portal, with e-mail and CPF as HMAC codes.',
+        'type' => 'read',
+        'capabilities' => 'local/ceduanalytics:portalexport',
+        'loginrequired' => true,
+    ],
+    'local_ceduanalytics_portal_totals' => [
+        'classname' => \local_ceduanalytics\external\portal_totals::class,
+        'description' => 'Stores the campaign totals and the registrations of the students, compared by the portal.',
+        'type' => 'write',
+        'capabilities' => 'local/ceduanalytics:portalexport',
+        'loginrequired' => true,
+    ],
+];
+
+// Only users authorised by an administrator can have a token of this service.
+$services = [
+    'CEdu Moodle Analytics: portal' => [
+        'functions' => ['local_ceduanalytics_portal_export', 'local_ceduanalytics_portal_totals'],
+        'shortname' => 'local_ceduanalytics_portal',
+        'restrictedusers' => 1,
+        'enabled' => 1,
+    ],
 ];

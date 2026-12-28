@@ -48,7 +48,7 @@ class hook_callbacks {
     }
 
     /**
-     * Links to the dashboard in the primary navigation: an item after "My courses" for everyone with access, and
+     * Links to the dashboard in the primary navigation: an item after "Site administration" for everyone with access, and
      * (administrators) an item in the "Manage" menu that the Stream theme adds.
      *
      * Runs after the theme callback (lower priority). With another theme, or without that menu, nothing is added: the
@@ -121,7 +121,8 @@ class hook_callbacks {
     }
 
     /**
-     * "CEdu Moodle Analytics" in the primary navigation, right after "My courses" (at the end when there is none).
+     * "CEdu Analytics" in the primary navigation, right after "Site administration", or after "My courses" for those who
+     * do not see it (at the end when there is neither).
      *
      * @param \core\navigation\views\primary $primary
      */
@@ -133,15 +134,11 @@ class hook_callbacks {
             null,
             'local_ceduanalytics_primary'
         );
-        $before = null;
-        $found = false;
-        foreach ($primary->children as $child) {
-            if ($found) {
-                $before = $child->key;
-                break;
-            }
-            $found = $child->key === 'mycourses';
+        $keys = $primary->get_children_key_list();
+        $position = array_search('siteadminnode', $keys, true);
+        if ($position === false) {
+            $position = array_search('mycourses', $keys, true);
         }
-        $primary->add_node($node, $before);
+        $primary->add_node($node, $position === false ? null : ($keys[$position + 1] ?? null));
     }
 }

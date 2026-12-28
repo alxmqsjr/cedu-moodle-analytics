@@ -20,7 +20,7 @@
     Student profile.
 
     Example context (json):
-    {"picture": "", "fullname": "Ana", "dualmark": "", "email": "a@example.com", "username": "ana", "auth": "manual", "suspended": false,
+    {"picture": "", "fullname": "Ana", "dualmark": "", "campaigns": "", "registrations": null, "email": "a@example.com", "username": "ana", "auth": "manual", "suspended": false,
      "uf": "SP", "ufsource": "Declarada", "city": "", "institution": "", "jobtitle": "", "segment": "", "created": "",
      "firstaccess": "", "lastaccess": "", "profilefields": [], "kpis": [], "contacts": [], "chart": "", "haschart": false,
      "chartempty": "", "table": {"hasrows": false}, "links": [], "message": null, "showprofilefields": true,
@@ -30,7 +30,7 @@
     <div class="cea-profile-main">
         <div class="cea-profile-pic">{{{picture}}}</div>
         <div class="cea-profile-id">
-            <h2>{{fullname}}{{{dualmark}}} {{#suspended}}<span class="cea-badge cea-badge-danger">{{#str}} suspended, core {{/str}}</span>{{/suspended}}</h2>
+            <h2>{{fullname}}{{{dualmark}}} {{{campaigns}}} {{#suspended}}<span class="cea-badge cea-badge-danger">{{#str}} suspended, core {{/str}}</span>{{/suspended}}</h2>
             <p class="cea-muted"><i class="fa-regular fa-envelope" aria-hidden="true"></i> {{email}}{{#username}} · {{username}}{{/username}} · {{auth}}</p>
             <div class="cea-profile-links">
                 {{#links}}<a class="btn cea-btn-ghost btn-sm" href="{{url}}"><i class="fa-solid {{icon}}" aria-hidden="true"></i> {{label}}</a>{{/links}}
@@ -80,6 +80,16 @@
     <header class="cea-card-head"><h2>{{#str}} student_enrolments, local_ceduanalytics {{/str}}</h2></header>
     {{#table}}{{> local_ceduanalytics/table }}{{/table}}
 </section>
+
+{{#registrations}}
+<section class="cea-card">
+    <header class="cea-card-head">
+        <h2>{{#str}} st_registrations, local_ceduanalytics {{/str}}</h2>
+        <p>{{#str}} st_registrations_help, local_ceduanalytics {{/str}}</p>
+    </header>
+    {{> local_ceduanalytics/table }}
+</section>
+{{/registrations}}
 
 {{#showprofilefields}}
 <section class="cea-card">

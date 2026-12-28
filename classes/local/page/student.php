@@ -20,6 +20,7 @@ use local_ceduanalytics\local\charts;
 use local_ceduanalytics\local\dataset;
 use local_ceduanalytics\local\fmt;
 use local_ceduanalytics\local\indicators;
+use local_ceduanalytics\local\portal;
 use local_ceduanalytics\local\teaching;
 use local_ceduanalytics\local\useractions;
 
@@ -33,6 +34,9 @@ use local_ceduanalytics\local\useractions;
 class student extends base {
     /** @var \stdClass */
     protected $user;
+
+    /** @var \stdClass[]|null Campaign registrations, read once */
+    protected ?array $registrations = null;
 
     /**
      * Constructor.
@@ -105,7 +109,22 @@ class student extends base {
      * @return array
      */
     public function datasets(): array {
-        return ['enrolments' => get_string('student_enrolments', 'local_ceduanalytics')];
+        $datasets = ['enrolments' => get_string('student_enrolments', 'local_ceduanalytics')];
+        if ($this->registrations()) {
+            $datasets['registrations'] = get_string('st_registrations', 'local_ceduanalytics');
+        }
+        return $datasets;
+    }
+
+    /**
+     * Campaign registrations of the student in the portal (whole-platform view only).
+     *
+     * @return \stdClass[] latest first
+     */
+    protected function registrations(): array {
+        $id = (int)$this->user->id;
+        $this->registrations ??= teaching::active() ? [] : (portal::registrations($id)[$id] ?? []);
+        return $this->registrations;
     }
 
     /**
@@ -192,6 +211,8 @@ class student extends base {
             'picture' => $OUTPUT->user_picture($u, ['size' => 96, 'link' => false]),
             'fullname' => fullname($u),
             'dualmark' => \local_ceduanalytics\local\people::dual_mark((int)$u->id),
+            'campaigns' => portal::badges($this->registrations()),
+            'registrations' => $this->registrations() ? $this->get_dataset('registrations')->export_for_template() : null,
             'email' => $u->email,
             // Self-registration uses the e-mail as the username: show it only when it is different.
             'username' => \core_text::strtolower(trim($u->username)) === \core_text::strtolower(trim($u->email))
@@ -295,10 +316,21 @@ class student extends base {
      */
     public function get_dataset(string $id): ?dataset {
         global $DB;
+        $s = fn($k, $a = null) => get_string($k, 'local_ceduanalytics', $a);
+        if ($id === 'registrations') {
+            $ds = new dataset('registrations', $s('st_registrations'), [
+                'campaign' => $s('col_campaign'), 'title' => $s('col_title'), 'sent' => $s('col_campsent'),
+                'tocheck' => $s('col_camptocheck'),
+            ]);
+            foreach ($this->registrations() as $r) {
+                $ds->add(['campaign' => $r->edition, 'title' => $r->title, 'sent' => fmt::date((int)$r->timesent),
+                    'tocheck' => get_string($r->tocheck ? 'yes' : 'no')]);
+            }
+            return $ds;
+        }
         if ($id !== 'enrolments') {
             return null;
         }
-        $s = fn($k, $a = null) => get_string($k, 'local_ceduanalytics', $a);
         $ds = new dataset('enrolments', $s('student_enrolments'), [
             'course' => $s('col_course'), 'line' => $s('col_line'), 'roles' => $s('col_roles'), 'situation' => $s('col_situation'),
             'progress' => $s('col_progress'), 'activities' => $s('col_activities'), 'grade' => $s('col_grade'),

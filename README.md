@@ -17,7 +17,8 @@ Naturais), como plugin local para o Moodle 4.5. Criado especificamente para esse
 
 ## Acesso e requisitos
 - Acesso: administradores do site, por Administração do site › Geral › Estatísticas e dados do Moodle, por
-  Administração do site › Relatórios › CEdu Moodle Analytics e, com o tema Stream, pelo menu Gerenciar. As
+  Administração do site › Relatórios › CEdu Moodle Analytics, pelo item CEdu Analytics do menu principal e, com o
+  tema Stream, pelo menu Gerenciar. As
   capabilities `local/ceduanalytics:*` não têm arquétipos.
 - Configurações: Administração do site › Plugins › Plugins locais › CEdu Moodle Analytics.
 - Requisitos: Moodle 4.5 (2024100700) ou superior na série 4.5; MySQL/MariaDB (o tamanho das tabelas na aba
@@ -34,6 +35,15 @@ O rastreamento de vídeos (configuração `videotracking`, ligado por padrão) e
 ## Privacidade
 Implementa a Privacy API (exportação e exclusão dos dados por usuário). Mensagens e anotações são lidas só pelos
 metadados; feedbacks anônimos continuam anônimos.
+
+## Integração com o portal (opcional)
+O portal WordPress com o [CEdu WP Analytics](https://github.com/alxmqsjr/cedu-wp-analytics) 1.1.0 ou mais novo pode ler,
+uma vez por dia, os cursos e as matrículas, comparar com as inscrições das campanhas e devolver os totais e as inscrições
+dos estudantes. Este Moodle nunca chama o portal, e os dois plugins funcionam um sem o outro.
+
+Para ligar: painel › Configurações › Portal › **Conectar** e depois **Mostrar código**. A linha vai no `wp-config.php` do
+portal. E-mail e CPF saem só como códigos HMAC, com uma chave que só os dois sistemas têm. **Desconectar** apaga a conta, o
+papel, o token e o que foi recebido.
 
 ## Desenvolvimento
 - JavaScript: `amd/src` (AMD), build com `npx grunt amd` a partir da pasta do plugin.

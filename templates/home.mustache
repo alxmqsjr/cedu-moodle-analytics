@@ -22,7 +22,7 @@
     Example context (json):
     {"comparelabel": "", "kpigroups": [], "chart": "", "haschart": false,
      "chartempty": "", "unitlabel": "por semana", "attention": [], "milestones": {"hasrows": false},
-     "ufbars": {"hasbars": false}, "courses": {"hasrows": false}, "remobilise": []}
+     "ufbars": {"hasbars": false}, "courses": {"hasrows": false}, "remobilise": [], "campaigns": false}
 }}
 <p class="cea-compare"><i class="fa-solid fa-arrow-trend-up" aria-hidden="true"></i> {{comparelabel}}</p>
 <div class="cea-kpigroups">
@@ -96,3 +96,13 @@
     </header>
     {{#courses}}{{> local_ceduanalytics/table }}{{/courses}}
 </section>
+
+{{#campaigns}}
+    <section class="cea-card" id="cea-campaigns">
+        <header class="cea-card-head">
+            <h2><a href="{{url}}">{{#str}} page_campaigns, local_ceduanalytics {{/str}}</a></h2>
+            <p>{{help}}</p>
+        </header>
+        {{> local_ceduanalytics/kpis }}
+    </section>
+{{/campaigns}}

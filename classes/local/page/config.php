@@ -22,6 +22,8 @@ use local_ceduanalytics\local\br;
 use local_ceduanalytics\local\courses;
 use local_ceduanalytics\local\dataset;
 use local_ceduanalytics\local\fmt;
+use local_ceduanalytics\local\portal;
+use local_ceduanalytics\local\portalconnection;
 use local_ceduanalytics\local\snapshot;
 
 /**
@@ -33,7 +35,7 @@ use local_ceduanalytics\local\snapshot;
  */
 class config extends base {
     /** @var string[] Tabs. */
-    const TABS = ['courses', 'segments', 'data'];
+    const TABS = ['courses', 'segments', 'data', 'portal'];
 
     /** @var string Current tab. */
     protected $tab;
@@ -73,6 +75,8 @@ class config extends base {
                     'segments' => get_string('cfg_segments_distribution', 'local_ceduanalytics'),
                     'unclassified' => get_string('cfg_segments_unclassified', 'local_ceduanalytics'),
                 ];
+            case 'portal':
+                return [];
             default:
                 return ['coverage' => get_string('cfg_data_coverage', 'local_ceduanalytics')];
         }
@@ -83,7 +87,8 @@ class config extends base {
      */
     public function process_actions(): void {
         $action = optional_param('action', '', PARAM_ALPHA);
-        if ($action === '' || !confirm_sesskey()) {
+        // The code is shown by the page itself (see content_portal()), never stored or put in an address.
+        if ($action === '' || $action === 'portalcode' || !confirm_sesskey()) {
             return;
         }
         $message = '';
@@ -104,6 +109,21 @@ class config extends base {
             case 'backfill':
                 \core\task\manager::queue_adhoc_task(new \local_ceduanalytics\task\backfill(), true);
                 $message = get_string('cfg_backfill_queued', 'local_ceduanalytics');
+                break;
+            case 'portalconnect':
+                require_capability('moodle/site:config', \context_system::instance());
+                $ips = trim(optional_param('ips', '', PARAM_RAW_TRIMMED));
+                if (!portalconnection::valid_ips($ips)) {
+                    $error = get_string('portal_badips', 'local_ceduanalytics');
+                    redirect($this->url(), $error, null, \core\output\notification::NOTIFY_ERROR);
+                }
+                portalconnection::connect($ips);
+                $message = get_string('portal_connected', 'local_ceduanalytics');
+                break;
+            case 'portaldisconnect':
+                require_capability('moodle/site:config', \context_system::instance());
+                portalconnection::disconnect();
+                $message = get_string('portal_disconnected', 'local_ceduanalytics');
                 break;
         }
         redirect($this->url(), $message, null, \core\output\notification::NOTIFY_SUCCESS);
@@ -376,7 +396,9 @@ class config extends base {
         $queued = $DB->count_records('task_adhoc', ['classname' => '\\local_ceduanalytics\\task\\backfill']);
 
         $tables = [];
-        foreach (['daily', 'hourly', 'cmview', 'security', 'enrolstate', 'userattr', 'courseline', 'linecourse', 'segrule'] as $t) {
+        $names = ['daily', 'hourly', 'cmview', 'security', 'enrolstate', 'userattr', 'courseline', 'linecourse', 'segrule',
+            'campaign'];
+        foreach ($names as $t) {
             $tables[] = ['name' => get_string('table_' . $t, 'local_ceduanalytics'), 'table' => 'local_ceduanalytics_' . $t,
                 'rows' => number_format($DB->count_records('local_ceduanalytics_' . $t), 0, ',', '.')];
         }
@@ -416,6 +438,40 @@ class config extends base {
             'tasks' => $tasks,
             'tables' => $tables,
             'coverage' => $this->get_dataset('coverage')->export_for_template(),
+            'formaction' => $this->url()->out(false),
+            'sesskey' => sesskey(),
+        ]);
+    }
+
+    /**
+     * Portal tab: what the two systems exchange, the state of the connection and its buttons.
+     *
+     * @return string
+     */
+    protected function content_portal(): string {
+        global $OUTPUT;
+        $s = fn($k, $a = null) => get_string($k, 'local_ceduanalytics', $a);
+        $canmanage = has_capability('moodle/site:config', \context_system::instance());
+        $token = portalconnection::token();
+        $connected = $token && portal::enabled();
+        $checks = [];
+        foreach ($connected ? portalconnection::checks() : [] as $key => $ok) {
+            $checks[] = ['label' => $s('portal_check_' . $key), 'ok' => $ok, 'help' => $ok ? '' : $s('portal_fix_' . $key)];
+        }
+        $showcode = $canmanage && $connected && optional_param('action', '', PARAM_ALPHA) === 'portalcode' && confirm_sesskey();
+        $flows = [];
+        foreach (['read', 'compare', 'send', 'stays'] as $key) {
+            $flows[] = ['title' => $s('portal_flow_' . $key), 'text' => $s('portal_flow_' . $key . '_text')];
+        }
+        return $OUTPUT->render_from_template('local_ceduanalytics/config_portal', [
+            'flows' => $flows,
+            'connected' => $connected,
+            'checks' => $checks,
+            'lastread' => $token && $token->lastaccess ? userdate($token->lastaccess) : get_string('never'),
+            'lasttotals' => ($totals = portal::totals()) ? userdate($totals['time']) : get_string('never'),
+            'ips' => $token->iprestriction ?? '',
+            'canmanage' => $canmanage,
+            'code' => $showcode ? "define( 'CEDU_WPA_MOODLE', '" . portalconnection::code() . "' );" : '',
             'formaction' => $this->url()->out(false),
             'sesskey' => sesskey(),
         ]);

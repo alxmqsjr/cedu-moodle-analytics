@@ -84,6 +84,8 @@ class navigation {
                 'class' => page\map::class],
             'audience' => ['group' => 'reach', 'icon' => 'fa-id-card', 'phase' => 5, 'filters' => $all,
                 'class' => page\audience::class],
+            'campaigns' => ['group' => 'reach', 'icon' => 'fa-bullhorn', 'phase' => 18, 'filters' => [],
+                'class' => page\campaigns::class, 'hidden' => !portal::enabled()],
             'team' => ['group' => 'team', 'icon' => 'fa-chalkboard-user', 'phase' => 4, 'filters' => $period,
                 'counter' => 'team', 'class' => page\team::class],
             'teacher' => ['group' => 'team', 'icon' => 'fa-user-tie', 'phase' => 4, 'filters' => $period,
